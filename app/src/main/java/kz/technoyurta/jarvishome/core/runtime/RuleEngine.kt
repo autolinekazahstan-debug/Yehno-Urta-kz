@@ -49,8 +49,8 @@ class RuleEngine(
     /** Routes platform events to matching enabled rules; all actions use the same dispatcher. */
     suspend fun onTriggerEvent(event: TriggerEvent): List<TriggeredRuleResult> {
         val triggerType = when (event) {
+            is TriggerEvent.PresenceInitialized, is TriggerEvent.SourceUnavailable -> return emptyList()
             is TriggerEvent.PresenceChanged -> if (event.isHome) WIFI_HOME_TRIGGER else WIFI_AWAY_TRIGGER
-            is TriggerEvent.SourceUnavailable -> return emptyList()
         }
         return rules.getEnabledRules(triggerType).map { rule ->
             TriggeredRuleResult(rule.id, executeActions(rule))
