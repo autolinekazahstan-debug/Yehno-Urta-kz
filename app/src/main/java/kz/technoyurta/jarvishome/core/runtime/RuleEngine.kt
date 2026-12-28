@@ -30,6 +30,8 @@ sealed interface RuleExecutionResult {
     data object TimedOut : RuleExecutionResult
 }
 
+data class TriggeredRuleResult(val ruleId: String, val result: RuleExecutionResult)
+
 class RuleEngine(
     private val rules: RuleStore,
     private val devices: RuleDeviceLookup,
@@ -41,7 +43,25 @@ class RuleEngine(
     suspend fun runManually(ruleId: String): RuleExecutionResult {
         val rule = rules.getRule(ruleId) ?: return RuleExecutionResult.Rejected("Scenario was not found.")
         if (!rule.enabled) return RuleExecutionResult.Rejected("Scenario is disabled.")
-        if (rule.trigger.type != MANUAL_TRIGGER) return RuleExecutionResult.Rejected("This scenario is not configured for manual launch.")
+        if (rule.trigger.type != MANUAL_TRIGGER) {
+            return RuleExecutionResult.Rejected("This scenario is not configured for manual launch.")
+        }
+        return executeActions(rule)
+    }
+
+    /** Routes platform events to matching enabled rules; all actions use the same dispatcher. */
+    suspend fun onTriggerEvent(event: TriggerEvent): List<TriggeredRuleResult> {
+        val triggerType = when (event) {
+            is TriggerEvent.PresenceChanged -> if (event.isHome) WIFI_HOME_TRIGGER else WIFI_AWAY_TRIGGER
+            is TriggerEvent.SourceUnavailable -> return emptyList()
+        }
+        return rules.getEnabledRules(triggerType).map { rule ->
+            TriggeredRuleResult(rule.id, executeActions(rule))
+        }
+    }
+
+    private suspend fun executeActions(rule: Automation): RuleExecutionResult {
+        if (!rule.enabled) return RuleExecutionResult.Rejected("Scenario is disabled.")
         if (rule.actions.isEmpty()) return RuleExecutionResult.Rejected("Scenario has no actions.")
 
         when (val check = conditions.evaluate(rule)) {
@@ -73,5 +93,9 @@ class RuleEngine(
         return RuleExecutionResult.Completed(rule.actions.size)
     }
 
-    companion object { const val MANUAL_TRIGGER = "manual" }
+    companion object {
+        const val MANUAL_TRIGGER = "manual"
+        const val WIFI_HOME_TRIGGER = "wifi_home"
+        const val WIFI_AWAY_TRIGGER = "wifi_away"
+    }
 }
