@@ -12,13 +12,17 @@ import kotlinx.coroutines.supervisorScope
 class TriggerRuntime(
     private val engine: RuleEngine,
     private val sources: List<TriggerSource>,
-    private val onSourceError: (sourceId: String, error: Throwable) -> Unit = { _, _ -> }
+    private val onSourceError: (sourceId: String, error: Throwable) -> Unit = { _, _ -> },
+    private val onEvent: (TriggerEvent) -> Unit = {}
 ) {
     suspend fun run() = supervisorScope {
         sources.forEach { source ->
             launch {
                 try {
-                    source.events().collect { event -> engine.onTriggerEvent(event) }
+                    source.events().collect { event ->
+                        onEvent(event)
+                        engine.onTriggerEvent(event)
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Throwable) {
