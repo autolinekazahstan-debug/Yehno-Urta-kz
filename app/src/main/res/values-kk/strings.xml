@@ -59,4 +59,6 @@
     <string name="footer_local_first">LOCAL FIRST • ҚАЗАҚША / ОРЫСША • JARVIS HOME</string>
     <string name="discovery_not_ready_title">Құрылғыларды іздеу әлі қосылмаған</string>
     <string name="discovery_not_ready_description">Желіден құрылғыларды іздеу 3-кезеңде қосылады. Қазір қолданба желіні сканерлемейді және құрылғыларға сұрау жібермейді.</string>
+    <string name="presence_notification_text">Jarvis үйдегі Wi-Fi желісіне қосылуды бақылап жатыр.</string>
+    <string name="presence_channel_name">Үйде болуды бақылау</string>
 </resources>
