@@ -19,7 +19,7 @@ data class DeviceCapability(val key: String, val kind: CapabilityKind, val label
 }
 
 data class Device(
-    val id: String, val roomId: String?, val name: String, val integrationId: String,
+    val id: String, val name: String, val integrationId: String, val roomId: String? = null,
     val manufacturer: String? = null, val model: String? = null,
     val discoveryStatus: DiscoveryStatus = DiscoveryStatus.NOT_SCANNED,
     val connectionStatus: ConnectionStatus = ConnectionStatus.NOT_CONNECTED,
