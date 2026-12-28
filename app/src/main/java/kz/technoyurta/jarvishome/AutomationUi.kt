@@ -302,7 +302,8 @@ fun PresenceSettingsCard(context: Context, language: String) {
     val kk = language == "kk"
     val preferences = remember(context) { AppPreferences(context) }
     var ssid by rememberSaveable { mutableStateOf(preferences.homeSsid) }
-    var monitoring by rememberSaveable { mutableStateOf(preferences.presenceMonitoring) }
+    val presence by preferences.observePresence().collectAsState(initial = preferences.presenceSnapshot())
+    val monitoring = presence.monitoring
     var message by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun startMonitoring() {
@@ -317,7 +318,6 @@ fun PresenceSettingsCard(context: Context, language: String) {
         }
         preferences.homeSsid = ssid
         context.startForegroundService(Intent(context, HomeControlService::class.java))
-        monitoring = true
         message = if (kk) "Мониторинг іске қосылды." else "Мониторинг запущен."
     }
 
@@ -339,6 +339,21 @@ fun PresenceSettingsCard(context: Context, language: String) {
                     Text(if (monitoring) if (kk) "ҚОСУЛЫ" else "ВКЛЮЧЕНО" else if (kk) "ӨШІРУЛІ" else "ВЫКЛЮЧЕНО", color = if (monitoring) UiTeal else UiGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            val presenceLabel = when (presence.isHome) {
+                true -> if (kk) "ҮЙДЕСІЗ" else "ВЫ ДОМА"
+                false -> if (kk) "ҮЙДЕ ЕМЕССІЗ" else "НЕ ДОМА"
+                null -> if (kk) "КҮЙІ БЕЛГІСІЗ" else "СОСТОЯНИЕ НЕИЗВЕСТНО"
+            }
+            Text(
+                presenceLabel + if (monitoring) {
+                    if (kk) " · Бақылау белсенді" else " · Мониторинг активен"
+                } else {
+                    if (kk) " · Соңғы белгілі күй" else " · Последнее известное состояние"
+                },
+                color = when (presence.isHome) { true -> UiTeal; false -> UiGold; null -> UiMuted },
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
             OutlinedTextField(
                 value = ssid,
                 onValueChange = { ssid = it },
@@ -364,8 +379,6 @@ fun PresenceSettingsCard(context: Context, language: String) {
                 OutlinedButton(
                     onClick = {
                         context.startService(Intent(context, HomeControlService::class.java).setAction(HomeControlService.ACTION_STOP))
-                        monitoring = false
-                        preferences.presenceMonitoring = false
                         message = if (kk) "Мониторинг тоқтатылды." else "Мониторинг остановлен."
                     },
                     modifier = Modifier.fillMaxWidth()
