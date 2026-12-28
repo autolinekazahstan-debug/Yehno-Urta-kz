@@ -342,6 +342,7 @@ fun PresenceSettingsCard(context: Context, language: String) {
             OutlinedTextField(
                 value = ssid,
                 onValueChange = { ssid = it },
+                enabled = !monitoring,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(if (kk) "Үй желісінің дәл атауы (SSID)" else "Точное имя домашней сети (SSID)") },
                 supportingText = { Text(if (kk) "Үлкен/кіші әріптер маңызды. Құпиясөз сақталмайды." else "Регистр важен. Пароль Wi-Fi не сохраняется.") },
@@ -356,6 +357,7 @@ fun PresenceSettingsCard(context: Context, language: String) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
+                enabled = !monitoring,
                 colors = ButtonDefaults.buttonColors(containerColor = UiRed)
             ) { Text(if (kk) "Желіні сақтау" else "Сохранить сеть") }
             if (monitoring) {
