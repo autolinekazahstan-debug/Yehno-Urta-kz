@@ -6,7 +6,6 @@ import kz.technoyurta.jarvishome.core.model.Automation
 import kz.technoyurta.jarvishome.core.model.CommandStatus
 import kz.technoyurta.jarvishome.core.model.Device
 import kz.technoyurta.jarvishome.core.model.DeviceCommand
-import kz.technoyurta.jarvishome.data.repository.AutomationRepository
 import kotlinx.coroutines.CancellationException
 
 fun interface RuleDeviceLookup { suspend fun findDevice(deviceId: String): Device? }
@@ -32,7 +31,7 @@ sealed interface RuleExecutionResult {
 }
 
 class RuleEngine(
-    private val rules: AutomationRepository,
+    private val rules: RuleStore,
     private val devices: RuleDeviceLookup,
     private val dispatcher: CommandDispatcher,
     private val conditions: RuleConditionEvaluator = EmptyOnlyConditionEvaluator,
