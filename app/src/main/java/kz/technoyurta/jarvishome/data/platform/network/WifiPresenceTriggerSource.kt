@@ -55,7 +55,8 @@ class WifiPresenceTriggerSource(
             val previous = lastKnownPresence
             lastKnownPresence = isHome
             if (previous == null) {
-                // Establish a baseline without firing an "away" automation at startup.
+                // Publish the initial state for the dashboard without firing an away automation.
+                trySend(TriggerEvent.PresenceInitialized(isHome))
                 if (isHome) trySend(TriggerEvent.PresenceChanged(true))
             } else if (previous != isHome) {
                 trySend(TriggerEvent.PresenceChanged(isHome))
