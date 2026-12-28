@@ -112,14 +112,14 @@ class RuleEngineTest {
         assertEquals(1, adapter.executeCount)
     }
 
-    @Test fun wifiRuleCannotBeStartedManually() = runBlocking {
+    @Test fun wifiRuleCanBeTestedManuallyWithoutChangingItsTrigger() = runBlocking {
         val adapter = FakeAdapter()
         val engine = engine(rule(triggerType = RuleEngine.WIFI_HOME_TRIGGER), adapter, device())
 
         val result = engine.runManually("scene-night")
 
-        assertTrue(result is RuleExecutionResult.Rejected)
-        assertEquals(0, adapter.executeCount)
+        assertEquals(RuleExecutionResult.Completed(1), result)
+        assertEquals(1, adapter.executeCount)
     }
 
     @Test fun unavailableTriggerSourceNeverRunsRules() = runBlocking {
