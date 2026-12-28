@@ -262,7 +262,9 @@ private fun AutomationEditorDialog(
             Button(
                 onClick = {
                     val actions = if (canCreateAction) {
-                        listOf(SceneAction(selectedDevice, selectedCapability, if (parameterValue.isBlank()) emptyMap() else mapOf("value" to parameterValue)))
+                        val previousParameters = initial?.actions?.firstOrNull()?.parameters.orEmpty()
+                        val parameters = if (parameterValue.isBlank()) previousParameters else previousParameters + ("value" to parameterValue)
+                        listOf(SceneAction(selectedDevice, selectedCapability, parameters)) + initial?.actions.orEmpty().drop(1)
                     } else initial?.actions.orEmpty()
                     onSave(
                         Automation(
