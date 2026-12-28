@@ -77,6 +77,7 @@ class WifiPresenceTriggerSource(
                 wifiNetworks.add(network)
                 val ssid = readSsid(capabilities) ?: run {
                     trySend(TriggerEvent.SourceUnavailable(id, "Android did not expose the current Wi-Fi name."))
+                    close()
                     return
                 }
                 publish(ssid == configuredSsid)
