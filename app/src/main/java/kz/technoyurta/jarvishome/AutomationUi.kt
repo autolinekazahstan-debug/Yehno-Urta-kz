@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -304,9 +303,9 @@ fun PresenceSettingsCard(context: Context, language: String) {
         message = if (kk) "Мониторинг іске қосылды." else "Мониторинг запущен."
     }
 
-    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startMonitoring()
-        else message = if (kk) "Wi-Fi атауын оқу үшін орналасу рұқсаты қажет." else "Для чтения имени Wi-Fi нужно разрешение на геолокацию."
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true) startMonitoring()
+        else message = if (kk) "Wi-Fi атауын оқу үшін дәл орналасу рұқсаты қажет." else "Для чтения имени Wi-Fi нужно разрешение на точную геолокацию."
     }
 
     Card(colors = CardDefaults.cardColors(containerColor = UiPanel), shape = RoundedCornerShape(20.dp)) {
@@ -357,7 +356,7 @@ fun PresenceSettingsCard(context: Context, language: String) {
                         if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                             startMonitoring()
                         } else {
-                            locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                            locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
