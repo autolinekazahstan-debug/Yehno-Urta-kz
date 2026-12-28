@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import kz.technoyurta.jarvishome.core.runtime.TriggerRuntime
+import kz.technoyurta.jarvishome.core.runtime.TriggerEvent
 import kz.technoyurta.jarvishome.data.AppPreferences
 import kz.technoyurta.jarvishome.data.platform.network.WifiPresenceTriggerSource
 import kotlinx.coroutines.CancellationException
@@ -57,7 +58,18 @@ class HomeControlService : Service() {
                 val graph = AppGraph(applicationContext)
                 TriggerRuntime(
                     engine = graph.ruleEngine,
-                    sources = listOf(WifiPresenceTriggerSource(applicationContext) { preferences.homeSsid })
+                    sources = listOf(WifiPresenceTriggerSource(applicationContext) { preferences.homeSsid }),
+                    onEvent = { event ->
+                        val presence = when (event) {
+                            is TriggerEvent.PresenceInitialized -> event.isHome
+                            is TriggerEvent.PresenceChanged -> event.isHome
+                            is TriggerEvent.SourceUnavailable -> null
+                        }
+                        if (presence != null) {
+                            preferences.presenceIsHome = presence
+                            preferences.presenceUpdatedAtEpochMs = System.currentTimeMillis()
+                        }
+                    }
                 ).run()
             } catch (cancelled: CancellationException) {
                 throw cancelled
