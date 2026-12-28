@@ -6,9 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,34 +18,67 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.MeetingRoom
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Graphite = Color(0xFF101318)
-private val Panel = Color(0xFF1A2028)
-private val Elevated = Color(0xFF232B35)
-private val Crimson = Color(0xFFF04452)
-private val Gold = Color(0xFFD8A24A)
-private val Teal = Color(0xFF35C9B5)
-private val Muted = Color(0xFFA7B0BC)
+private val Background = Color(0xFF090B0F)
+private val SurfaceDark = Color(0xFF12161D)
+private val Elevated = Color(0xFF1A2029)
+private val Border = Color(0xFF29313B)
+private val Red = Color(0xFFFF343F)
+private val Gold = Color(0xFFD6B36A)
+private val Turquoise = Color(0xFF35D6CC)
+private val TextPrimary = Color(0xFFF0F1F3)
+private val TextSecondary = Color(0xFFA3ABB6)
+
+private enum class AppTab { HOME, ROOMS, SCENES, HISTORY, SETTINGS }
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -55,16 +90,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = Crimson,
+                    primary = Red,
                     secondary = Gold,
-                    tertiary = Teal,
-                    background = Graphite,
-                    surface = Panel,
-                    onBackground = Color.White,
-                    onSurface = Color.White
+                    tertiary = Turquoise,
+                    background = Background,
+                    surface = SurfaceDark,
+                    onBackground = TextPrimary,
+                    onSurface = TextPrimary
                 )
             ) {
-                JarvisHomeScreen(
+                JarvisHomeApp(
                     selectedLanguage = AppLocale.getLanguage(this),
                     onLanguageSelected = { language ->
                         if (language != AppLocale.getLanguage(this)) {
@@ -79,313 +114,341 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun JarvisHomeScreen(
+private fun JarvisHomeApp(
     selectedLanguage: String,
     onLanguageSelected: (String) -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Graphite
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        text = stringResource(R.string.brand_label),
-                        color = Crimson,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.5.sp
-                    )
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        color = Color.White,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold
+    var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
+    var showVoiceInfo by remember { mutableStateOf(false) }
+
+    Scaffold(
+        containerColor = Background,
+        bottomBar = {
+            NavigationBar(containerColor = SurfaceDark, contentColor = TextPrimary) {
+                val tabs = listOf(
+                    Triple(AppTab.HOME, stringResource(R.string.nav_home), Icons.Filled.Home),
+                    Triple(AppTab.ROOMS, stringResource(R.string.nav_rooms), Icons.Filled.MeetingRoom),
+                    Triple(AppTab.SCENES, stringResource(R.string.nav_scenes), Icons.Filled.AutoAwesome),
+                    Triple(AppTab.HISTORY, stringResource(R.string.nav_history), Icons.Filled.History),
+                    Triple(AppTab.SETTINGS, stringResource(R.string.nav_settings), Icons.Filled.Settings)
+                )
+                tabs.forEach { (tab, label, icon) ->
+                    NavigationBarItem(
+                        selected = selectedTab == tab,
+                        onClick = { selectedTab = tab },
+                        icon = { Icon(icon, contentDescription = label) },
+                        label = { Text(label, maxLines = 1, fontSize = 10.sp) }
                     )
                 }
-                Spacer(Modifier.weight(1f))
-                LanguageSwitch(
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when (selectedTab) {
+                AppTab.HOME -> HomeScreen(
+                    selectedLanguage = selectedLanguage,
+                    onLanguageSelected = onLanguageSelected,
+                    onOpenRooms = { selectedTab = AppTab.ROOMS },
+                    onOpenScenes = { selectedTab = AppTab.SCENES },
+                    onVoiceClick = { showVoiceInfo = true }
+                )
+                AppTab.ROOMS -> RoomsScreen(onFindDevices = { showVoiceInfo = true })
+                AppTab.SCENES -> ScenesScreen()
+                AppTab.HISTORY -> HistoryScreen()
+                AppTab.SETTINGS -> SettingsScreen(
                     selectedLanguage = selectedLanguage,
                     onLanguageSelected = onLanguageSelected
                 )
             }
+        }
+    }
 
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text(
-                    text = stringResource(R.string.home_title),
-                    color = Color.White,
-                    fontSize = 28.sp,
-                    lineHeight = 33.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.home_subtitle),
-                    color = Muted,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp
-                )
-            }
-
-            JarvisStatusCard()
-
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeading(
-                    title = stringResource(R.string.section_devices),
-                    detail = stringResource(R.string.devices_count_zero)
-                )
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = Panel)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .background(Elevated, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("⌂", color = Teal, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Text(
-                            text = stringResource(R.string.devices_empty_title),
-                            color = Color.White,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = stringResource(R.string.devices_empty_description),
-                            color = Muted,
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp
-                        )
-                        Text(
-                            text = stringResource(R.string.discovery_coming_soon),
-                            color = Gold,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+    if (showVoiceInfo) {
+        AlertDialog(
+            onDismissRequest = { showVoiceInfo = false },
+            containerColor = Elevated,
+            title = { Text(stringResource(R.string.feature_not_ready_title), color = Gold) },
+            text = { Text(stringResource(R.string.feature_not_ready_voice), color = TextSecondary) },
+            confirmButton = {
+                TextButton(onClick = { showVoiceInfo = false }) {
+                    Text(stringResource(R.string.action_understood), color = Red)
                 }
             }
+        )
+    }
+}
 
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeading(
-                    title = stringResource(R.string.section_scenes),
-                    detail = stringResource(R.string.scenes_soon)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ScenarioCard(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(R.string.scene_home),
-                        subtitle = stringResource(R.string.scene_home_hint),
-                        accent = Teal
-                    )
-                    ScenarioCard(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(R.string.scene_away),
-                        subtitle = stringResource(R.string.scene_away_hint),
-                        accent = Gold
-                    )
+@Composable
+private fun HomeScreen(
+    selectedLanguage: String,
+    onLanguageSelected: (String) -> Unit,
+    onOpenRooms: () -> Unit,
+    onOpenScenes: () -> Unit,
+    onVoiceClick: () -> Unit
+) {
+    ScreenColumn {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(stringResource(R.string.brand_label), color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text(stringResource(R.string.app_name), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.weight(1f))
+            LanguageSwitch(selectedLanguage, onLanguageSelected)
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(stringResource(R.string.home_title), color = TextPrimary, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.home_subtitle), color = TextSecondary, fontSize = 14.sp, lineHeight = 20.sp)
+        }
+
+        CardPanel {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Wifi, contentDescription = null, tint = Turquoise)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.network_status_title), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.network_status_unknown), color = TextSecondary, fontSize = 12.sp)
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                StateTag(stringResource(R.string.status_not_checked), Gold)
+            }
+            Divider(color = Border)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Shield, contentDescription = null, tint = Gold)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.local_center_title), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.local_center_not_running), color = TextSecondary, fontSize = 12.sp)
+                }
+                StateTag(stringResource(R.string.status_setup), Gold)
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().border(1.dp, Red.copy(alpha = 0.55f), RoundedCornerShape(24.dp)),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceDark)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier.size(76.dp).border(1.5.dp, Red, CircleShape).background(Red.copy(alpha = 0.08f), CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    ScenarioCard(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(R.string.scene_movie),
-                        subtitle = stringResource(R.string.scene_movie_hint),
-                        accent = Crimson
-                    )
-                    ScenarioCard(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(R.string.scene_night),
-                        subtitle = stringResource(R.string.scene_night_hint),
-                        accent = Color(0xFF9B8AE8)
-                    )
+                    Text("J", color = TextPrimary, fontSize = 38.sp, fontWeight = FontWeight.Light)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.jarvis_label), color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text(stringResource(R.string.jarvis_setup_title), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
+                    Text(stringResource(R.string.jarvis_setup_description), color = TextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
                 }
             }
+            Button(
+                onClick = onVoiceClick,
+                modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 18.dp).height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Red, contentColor = Color.White)
+            ) {
+                Icon(Icons.Filled.Mic, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.voice_preview_action), fontWeight = FontWeight.SemiBold)
+            }
+        }
 
-            Text(
-                text = stringResource(R.string.footer_local_first),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 2.dp, bottom = 8.dp),
-                color = Muted,
-                fontSize = 10.sp,
-                letterSpacing = 1.1.sp
-            )
+        SectionHeader(stringResource(R.string.section_scenes), stringResource(R.string.scenes_setup_hint), onClick = onOpenScenes)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ScenarioTile(Modifier.weight(1f), stringResource(R.string.scene_home), stringResource(R.string.scene_home_hint), Turquoise, onOpenScenes)
+            ScenarioTile(Modifier.weight(1f), stringResource(R.string.scene_away), stringResource(R.string.scene_away_hint), Gold, onOpenScenes)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ScenarioTile(Modifier.weight(1f), stringResource(R.string.scene_movie), stringResource(R.string.scene_movie_hint), Red, onOpenScenes)
+            ScenarioTile(Modifier.weight(1f), stringResource(R.string.scene_night), stringResource(R.string.scene_night_hint), Color(0xFF9C8BE8), onOpenScenes)
+        }
+
+        SectionHeader(stringResource(R.string.section_rooms), stringResource(R.string.rooms_empty_count), onClick = onOpenRooms)
+        CardPanel {
+            Text(stringResource(R.string.rooms_empty_title), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.rooms_empty_description), color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
+            OutlinedButton(onClick = onOpenRooms, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                Icon(Icons.Filled.MeetingRoom, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.action_open_rooms))
+            }
+        }
+        Text(stringResource(R.string.footer_local_first), color = TextSecondary, fontSize = 10.sp, letterSpacing = 1.sp)
+    }
+}
+
+@Composable
+private fun RoomsScreen(onFindDevices: () -> Unit) {
+    ScreenColumn {
+        ScreenTitle(stringResource(R.string.rooms_title), stringResource(R.string.rooms_subtitle))
+        CardPanel {
+            Icon(Icons.Filled.MeetingRoom, contentDescription = null, tint = Gold, modifier = Modifier.size(30.dp))
+            Text(stringResource(R.string.rooms_empty_title), color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.rooms_empty_description), color = TextSecondary, fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(R.string.discovery_separate_note), color = Gold, fontSize = 12.sp, lineHeight = 17.sp)
+            Button(onClick = onFindDevices, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Red), shape = RoundedCornerShape(14.dp)) {
+                Icon(Icons.Filled.Search, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.action_discover_devices))
+            }
         }
     }
 }
 
 @Composable
-private fun JarvisStatusCard() {
+private fun ScenesScreen() {
+    ScreenColumn {
+        ScreenTitle(stringResource(R.string.scenes_title), stringResource(R.string.scenes_screen_subtitle))
+        ScenarioLarge(stringResource(R.string.scene_home), stringResource(R.string.scene_home_hint), Turquoise)
+        ScenarioLarge(stringResource(R.string.scene_away), stringResource(R.string.scene_away_hint), Gold)
+        ScenarioLarge(stringResource(R.string.scene_movie), stringResource(R.string.scene_movie_hint), Red)
+        ScenarioLarge(stringResource(R.string.scene_night), stringResource(R.string.scene_night_hint), Color(0xFF9C8BE8))
+        Text(stringResource(R.string.scenes_not_executable_yet), color = TextSecondary, fontSize = 12.sp, lineHeight = 18.sp)
+    }
+}
+
+@Composable
+private fun HistoryScreen() {
+    ScreenColumn {
+        ScreenTitle(stringResource(R.string.history_title), stringResource(R.string.history_subtitle))
+        CardPanel {
+            Icon(Icons.Filled.History, contentDescription = null, tint = Gold, modifier = Modifier.size(30.dp))
+            Text(stringResource(R.string.history_empty_title), color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.history_empty_description), color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(selectedLanguage: String, onLanguageSelected: (String) -> Unit) {
+    ScreenColumn {
+        ScreenTitle(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle))
+        CardPanel {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Language, tint = Gold, contentDescription = null)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_language), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.settings_language_hint), color = TextSecondary, fontSize = 12.sp)
+                }
+                LanguageSwitch(selectedLanguage, onLanguageSelected)
+            }
+        }
+        CardPanel {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Shield, tint = Turquoise, contentDescription = null)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.settings_privacy), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+            }
+            Text(stringResource(R.string.settings_privacy_description), color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
+        }
+        CardPanel {
+            Text(stringResource(R.string.settings_about), color = Gold, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.settings_about_description), color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
+        }
+    }
+}
+
+@Composable
+private fun ScreenColumn(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        content = { content() }
+    )
+}
+
+@Composable
+private fun ScreenTitle(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, color = TextPrimary, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = TextSecondary, fontSize = 14.sp, lineHeight = 20.sp)
+    }
+}
+
+@Composable
+private fun CardPanel(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel)
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceDark)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(15.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(66.dp)
-                    .border(1.dp, Crimson.copy(alpha = 0.8f), CircleShape)
-                    .background(Elevated, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "J",
-                    color = Color.White,
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.Light
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.jarvis_label),
-                    color = Gold,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp
-                )
-                Text(
-                    text = stringResource(R.string.jarvis_setup_title),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = stringResource(R.string.jarvis_setup_description),
-                    color = Muted,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp
-                )
-                StatusPill(text = stringResource(R.string.status_not_configured))
-            }
-        }
+        Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
 
 @Composable
-private fun StatusPill(text: String) {
+private fun SectionHeader(title: String, detail: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier
-            .background(Crimson.copy(alpha = 0.12f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .background(Crimson, CircleShape)
-        )
-        Text(text = text, color = Crimson, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun SectionHeading(title: String, detail: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
-        Text(detail, color = Muted, fontSize = 11.sp)
+        Text(detail, color = TextSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-private fun ScenarioCard(
-    modifier: Modifier,
-    title: String,
-    subtitle: String,
-    accent: Color
-) {
+private fun ScenarioTile(modifier: Modifier, title: String, subtitle: String, accent: Color, onClick: () -> Unit) {
     Card(
-        modifier = modifier,
+        modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel)
+        colors = CardDefaults.cardColors(containerColor = SurfaceDark)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(9.dp)
-                    .background(accent, CircleShape)
-            )
-            Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(8.dp).background(accent, CircleShape))
+            Text(title, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.sp)
+            Text(subtitle, color = TextSecondary, fontSize = 11.sp, lineHeight = 15.sp)
         }
     }
 }
 
 @Composable
-private fun LanguageSwitch(
-    selectedLanguage: String,
-    onLanguageSelected: (String) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .background(Panel, RoundedCornerShape(50))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        LanguageOption(
-            label = "RU",
-            selected = selectedLanguage == "ru",
-            onClick = { onLanguageSelected("ru") }
-        )
-        LanguageOption(
-            label = "KZ",
-            selected = selectedLanguage == "kk",
-            onClick = { onLanguageSelected("kk") }
-        )
+private fun ScenarioLarge(title: String, subtitle: String, accent: Color) {
+    CardPanel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).background(accent, CircleShape))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = TextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+            }
+            Text(stringResource(R.string.status_not_configured), color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun StateTag(text: String, color: Color) {
+    Box(Modifier.background(color.copy(alpha = 0.12f), RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 6.dp)) {
+        Text(text, color = color, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun LanguageSwitch(selectedLanguage: String, onLanguageSelected: (String) -> Unit) {
+    Row(Modifier.background(Elevated, RoundedCornerShape(50)).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        LanguageOption("RU", selectedLanguage == "ru") { onLanguageSelected("ru") }
+        LanguageOption("KZ", selectedLanguage == "kk") { onLanguageSelected("kk") }
     }
 }
 
 @Composable
 private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit) {
-    Button(
+    TextButton(
         onClick = onClick,
-        shape = RoundedCornerShape(50),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) Crimson else Color.Transparent,
-            contentColor = Color.White
-        )
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = if (selected) Color.White else TextSecondary),
+        modifier = Modifier.background(if (selected) Red else Color.Transparent, RoundedCornerShape(50))
     ) {
         Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
