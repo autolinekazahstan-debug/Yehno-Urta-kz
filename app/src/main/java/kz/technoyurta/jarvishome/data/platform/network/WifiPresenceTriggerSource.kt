@@ -8,7 +8,6 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiManager
-import java.util.Locale
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -105,6 +104,6 @@ class WifiPresenceTriggerSource(
     }
 
     private fun normalizeSsid(value: String): String =
-        value.trim().removeSurrounding("\"").lowercase(Locale.ROOT)
+        value.removeSurrounding("\"")
 
 }
