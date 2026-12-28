@@ -28,6 +28,7 @@ interface DeviceRepository {
     fun observeDevices(): Flow<List<Device>>
     fun observeDevicesInRoom(roomId: String): Flow<List<Device>>
     suspend fun save(device: Device)
+    suspend fun getDevice(deviceId: String): Device?
     suspend fun delete(deviceId: String)
 }
 
@@ -55,5 +56,6 @@ class LocalDeviceRepository(private val dao: DeviceDao) : DeviceRepository {
         )
     }
 
+    override suspend fun getDevice(deviceId: String): Device? = dao.getDevice(deviceId)?.toDomain()
     override suspend fun delete(deviceId: String) = dao.delete(deviceId)
 }
