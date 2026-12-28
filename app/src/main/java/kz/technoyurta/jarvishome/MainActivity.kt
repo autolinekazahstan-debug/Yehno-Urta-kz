@@ -81,12 +81,15 @@ private val TextSecondary = Color(0xFFA3ABB6)
 private enum class AppTab { HOME, ROOMS, SCENES, HISTORY, SETTINGS }
 
 class MainActivity : ComponentActivity() {
+    private lateinit var graph: AppGraph
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        graph = AppGraph(applicationContext)
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
@@ -100,6 +103,8 @@ class MainActivity : ComponentActivity() {
                 )
             ) {
                 JarvisHomeApp(
+                    graph = graph,
+                    context = this,
                     selectedLanguage = AppLocale.getLanguage(this),
                     onLanguageSelected = { language ->
                         if (language != AppLocale.getLanguage(this)) {
@@ -115,6 +120,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun JarvisHomeApp(
+    graph: AppGraph,
+    context: Context,
     selectedLanguage: String,
     onLanguageSelected: (String) -> Unit
 ) {
@@ -158,11 +165,12 @@ private fun JarvisHomeApp(
                     onVoiceClick = { showVoiceInfo = true }
                 )
                 AppTab.ROOMS -> RoomsScreen(onFindDevices = { showDiscoveryInfo = true })
-                AppTab.SCENES -> ScenesScreen()
+                AppTab.SCENES -> AutomationScenesScreen(graph, selectedLanguage)
                 AppTab.HISTORY -> HistoryScreen()
                 AppTab.SETTINGS -> SettingsScreen(
                     selectedLanguage = selectedLanguage,
-                    onLanguageSelected = onLanguageSelected
+                    onLanguageSelected = onLanguageSelected,
+                    presenceContent = { PresenceSettingsCard(context, selectedLanguage) }
                 )
             }
         }
@@ -343,7 +351,11 @@ private fun HistoryScreen() {
 }
 
 @Composable
-private fun SettingsScreen(selectedLanguage: String, onLanguageSelected: (String) -> Unit) {
+private fun SettingsScreen(
+    selectedLanguage: String,
+    onLanguageSelected: (String) -> Unit,
+    presenceContent: @Composable () -> Unit
+) {
     ScreenColumn {
         ScreenTitle(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle))
         CardPanel {
@@ -357,6 +369,7 @@ private fun SettingsScreen(selectedLanguage: String, onLanguageSelected: (String
                 LanguageSwitch(selectedLanguage, onLanguageSelected)
             }
         }
+        presenceContent()
         CardPanel {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Shield, tint = Turquoise, contentDescription = null)
