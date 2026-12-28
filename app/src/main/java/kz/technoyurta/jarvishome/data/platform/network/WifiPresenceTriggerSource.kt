@@ -9,10 +9,8 @@ import android.net.NetworkCapabilities
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
-import androidx.core.content.ContextCompat
 import java.util.Locale
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kz.technoyurta.jarvishome.core.runtime.TriggerEvent
@@ -42,7 +40,7 @@ class WifiPresenceTriggerSource(
             return@callbackFlow
         }
 
-        if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        if (appContext.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             trySend(TriggerEvent.SourceUnavailable(id, "Location permission is required to identify the connected Wi-Fi network."))
             close()
             return@callbackFlow
