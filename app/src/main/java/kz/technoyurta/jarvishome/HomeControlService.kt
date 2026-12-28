@@ -14,6 +14,7 @@ import kz.technoyurta.jarvishome.data.platform.network.WifiPresenceTriggerSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 class HomeControlService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var preferences: AppPreferences
+    private var runtimeJob: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -46,9 +48,11 @@ class HomeControlService : Service() {
             return START_NOT_STICKY
         }
 
+        if (runtimeJob?.isActive == true) return START_STICKY
+
         startAsForeground()
         preferences.presenceMonitoring = true
-        serviceScope.launch {
+        runtimeJob = serviceScope.launch {
             try {
                 val graph = AppGraph(applicationContext)
                 TriggerRuntime(
@@ -58,6 +62,8 @@ class HomeControlService : Service() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
+                // Fail closed: stop instead of leaving a misleading enabled status.
+            } finally {
                 preferences.presenceMonitoring = false
                 stopSelf()
             }
