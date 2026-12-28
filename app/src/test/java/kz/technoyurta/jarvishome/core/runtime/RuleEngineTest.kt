@@ -158,6 +158,21 @@ class RuleEngineTest {
         assertEquals(1, adapter.executeCount)
     }
 
+    @Test fun triggerRuntimeForwardsInitialPresenceSnapshotToObserver() = runBlocking {
+        val adapter = FakeAdapter()
+        val engine = engine(rule(triggerType = RuleEngine.WIFI_HOME_TRIGGER), adapter, device())
+        val observed = mutableListOf<TriggerEvent>()
+        val source = object : TriggerSource {
+            override val id = "fake_presence"
+            override fun events() = flowOf(TriggerEvent.PresenceInitialized(isHome = false))
+        }
+
+        TriggerRuntime(engine, listOf(source), onEvent = { observed += it }).run()
+
+        assertEquals(listOf(TriggerEvent.PresenceInitialized(isHome = false)), observed)
+        assertEquals(0, adapter.executeCount)
+    }
+
     private fun rule(
         enabled: Boolean = true,
         conditions: List<AutomationCondition> = emptyList(),
