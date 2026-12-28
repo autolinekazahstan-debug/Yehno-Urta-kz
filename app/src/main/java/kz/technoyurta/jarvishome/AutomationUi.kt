@@ -140,7 +140,10 @@ fun AutomationScenesScreen(graph: AppGraph, language: String) {
                         OutlinedButton(
                             onClick = {
                                 scope.launch {
-                                    val result = withContext(Dispatchers.IO) { graph.ruleEngine.runManually(rule.id) }
+                                    val result = runCatching { withContext(Dispatchers.IO) { graph.ruleEngine.runManually(rule.id) } }.getOrElse {
+                                        feedback = if (kk) "Сценарийді тексеру қатесі." else "Не удалось проверить сценарий."
+                                        return@launch
+                                    }
                                     feedback = result.toUiMessage(kk)
                                 }
                             },
@@ -175,10 +178,17 @@ fun AutomationScenesScreen(graph: AppGraph, language: String) {
             language = language,
             onDismiss = { showEditor = false },
             onSave = { rule ->
-                scope.launch(Dispatchers.IO) {
-                    graph.automationRepository.save(rule, System.currentTimeMillis())
+                scope.launch {
+                    val saved = runCatching {
+                        withContext(Dispatchers.IO) { graph.automationRepository.save(rule, System.currentTimeMillis()) }
+                    }
+                    if (saved.isSuccess) {
+                        showEditor = false
+                        editing = null
+                    } else {
+                        feedback = if (kk) "Сценарийді сақтау мүмкін болмады." else "Не удалось сохранить сценарий."
+                    }
                 }
-                showEditor = false
             }
         )
     }
