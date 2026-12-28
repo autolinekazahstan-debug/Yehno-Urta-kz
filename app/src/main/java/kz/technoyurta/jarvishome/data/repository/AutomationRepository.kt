@@ -1,6 +1,7 @@
 package kz.technoyurta.jarvishome.data.repository
 
 import kz.technoyurta.jarvishome.core.model.Automation
+import kz.technoyurta.jarvishome.core.runtime.RuleStore
 import kz.technoyurta.jarvishome.data.local.dao.AutomationDao
 import kz.technoyurta.jarvishome.data.mapper.toActionEntities
 import kz.technoyurta.jarvishome.data.mapper.toConditionEntities
@@ -9,9 +10,8 @@ import kz.technoyurta.jarvishome.data.mapper.toRuleEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-interface AutomationRepository {
+interface AutomationRepository : RuleStore {
     fun observeRules(): Flow<List<Automation>>
-    suspend fun getRule(ruleId: String): Automation?
     suspend fun save(rule: Automation, createdAtEpochMs: Long = 0L)
     suspend fun setEnabled(ruleId: String, enabled: Boolean)
     suspend fun delete(ruleId: String)
