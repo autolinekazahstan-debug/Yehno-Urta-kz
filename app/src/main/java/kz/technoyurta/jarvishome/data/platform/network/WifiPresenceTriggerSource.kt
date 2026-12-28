@@ -15,7 +15,7 @@ import kz.technoyurta.jarvishome.core.runtime.TriggerEvent
 import kz.technoyurta.jarvishome.core.runtime.TriggerSource
 
 /**
- * Observes the default network; it never scans nearby networks.
+ * Observes Wi-Fi transports through ConnectivityManager callbacks; it never scans nearby networks.
  *
  * SSID access is permission-gated by Android. Missing/hidden SSID is treated as
  * unknown, never as "away", to avoid accidental execution of departure rules.
