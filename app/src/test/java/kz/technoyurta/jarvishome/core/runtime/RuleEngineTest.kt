@@ -100,6 +100,17 @@ class RuleEngineTest {
         assertEquals(0, adapter.executeCount)
     }
 
+    @Test fun initialAwaySnapshotDoesNotFireAwayAutomation() = runBlocking {
+        val adapter = FakeAdapter()
+        val awayRule = rule(triggerType = RuleEngine.WIFI_AWAY_TRIGGER)
+        val engine = engine(awayRule, adapter, device())
+
+        val results = engine.onTriggerEvent(TriggerEvent.PresenceInitialized(isHome = false))
+
+        assertTrue(results.isEmpty())
+        assertEquals(0, adapter.executeCount)
+    }
+
     @Test fun awayPresenceRunsWifiAwayRule() = runBlocking {
         val adapter = FakeAdapter()
         val awayRule = rule(triggerType = RuleEngine.WIFI_AWAY_TRIGGER)
