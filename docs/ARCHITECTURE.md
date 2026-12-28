@@ -9,55 +9,57 @@ Android-приложение координирует локальные уст�
 3. Policy: проверка статуса устройства, capability, риска и подтверждения.
 4. IntegrationRegistry: адаптеры по integration ID.
 5. CommandDispatcher: единая точка отправки команд.
-6. RuleEngine: принимает триггер, загружает правило, проверяет условия и последовательно вызывает CommandDispatcher.
-7. TriggerSources: независимые источники TriggerEvent (планируемые NFC, Wi-Fi, время, питание).
-8. Protocol adapters: HTTP/REST, MQTT, Matter, BLE и vendor LAN APIs.
-9. Room persistence: правила, действия, условия, устройства и локальные состояния.
-10. Background runtime: opt-in сервисы, работающие в рамках ограничений Android.
+6. RuleEngine: ручной запуск и обработка TriggerEvent; все действия идут через один CommandDispatcher.
+7. TriggerSources: независимые источники TriggerEvent (Wi-Fi presence реализован; NFC, время и зарядка запланированы).
+8. TriggerRuntime: собирает потоки источников в coroutine scope, изолирует отказ одного источника от остальных.
+9. Protocol adapters: HTTP/REST, MQTT, Matter, BLE и vendor LAN APIs.
+10. Room persistence: правила, действия, условия, устройства и локальные состояния.
+11. Background runtime: opt-in Foreground Service, работающий в рамках ограничений Android.
 
 ## Реализованное ядро
 - IntegrationAdapter, IntegrationRegistry и CommandDispatcher.
 - Command policy проверяет совпадение deviceId, статус PENDING, CONNECTED, CONTROLLABLE и наличие запрошенной capability.
 - Room v2 хранит AutomationRuleEntity, AutomationConditionEntity и AutomationActionEntity.
-- AutomationRepository сохраняет и наблюдает правила, включает/выключает и удаляет их.
-- RuleEngine поддерживает ручной запуск правила с trigger type `manual`.
-- Действия выполняются последовательно. Первое неподтверждённое действие останавливает сценарий.
+- AutomationRepository сохраняет и наблюдает правила, включает/выключает и удаляет их; также выбирает включённые правила по trigger type.
+- RuleEngine поддерживает ручной запуск и onTriggerEvent для wifi_home / wifi_away.
+- Действия выполняются последовательно. Первое неподтверждённое действие останавливает конкретное правило.
 - Неподдерживаемые условия блокируются, а не считаются истинными.
 - Runtime не зависит от Compose и Room: использует доменный RuleStore и RuleDeviceLookup.
+- WifiPresenceTriggerSource наблюдает Wi-Fi transport через ConnectivityManager, не запускает периодическое сканирование сетей и не требует интернет-доступа у точки доступа.
 
-Это ещё не готовая система управления домом. В UI нет полноценного редактора/запуска правил, нет production-протокольного адаптера, discovery и реального устройства.
+Это пока не полностью работающая фоновая автоматизация. TriggerRuntime ещё не запущен из Foreground Service, домашний SSID ещё не настраивается через UI, runtime-разрешение ещё не запрашивается, а реальные действия возможны только при наличии подключённых controllable устройств и адаптеров.
 
 ## Поток выполнения
 1. TriggerSource публикует TriggerEvent.
-2. RuleEngine выбирает активное правило соответствующего типа.
-3. ConditionEvaluator проверяет каждое условие; неизвестное условие отклоняется.
-4. RuleEngine разрешает Device и создаёт DeviceCommand.
-5. CommandDispatcher проверяет безопасность и capability.
-6. Registry выбирает IntegrationAdapter.
-7. Адаптер возвращает Confirmed / Rejected / Failed / TimedOut.
-8. RuleEngine прекращает выполнение при первой ошибке или тайм-ауте. Успех всего сценария сообщается только после подтверждения всех действий.
+2. TriggerRuntime собирает события источников.
+3. RuleEngine выбирает включённые правила соответствующего типа.
+4. ConditionEvaluator проверяет каждое условие; неизвестное условие отклоняется.
+5. RuleEngine разрешает Device и создаёт DeviceCommand.
+6. CommandDispatcher проверяет безопасность и capability.
+7. Registry выбирает IntegrationAdapter.
+8. Адаптер возвращает Confirmed / Rejected / Failed / TimedOut.
+9. RuleEngine прекращает выполнение текущего правила при первой ошибке или тайм-ауте. Успех сообщается только после подтверждения всех действий.
 
-## Триггеры
-В первой итерации используется ручной запуск. Следующие источники должны реализовывать общий контракт:
-- NFC NDEF tag.
-- Изменение Wi-Fi/network presence.
-- Время/расписание.
-- Подключение питания и состояние зарядки.
+## Wi-Fi presence
+- Источник использует ConnectivityManager.registerNetworkCallback с TRANSPORT_WIFI; он наблюдает подключённый Wi-Fi transport, включая сеть без интернета, и не выполняет startScan.
+- SSID сравнивается точно с учётом регистра: имена Wi-Fi сетей чувствительны к регистру.
+- Для чтения SSID Android требует доступ к location-sensitive Wi-Fi information; приложение объявляет ACCESS_FINE_LOCATION. Разрешение нужно запросить у пользователя при включении функции.
+- Если SSID неизвестен или разрешение отсутствует, источник выдаёт SourceUnavailable; это никогда не превращается в событие «ушёл».
+- Начальное состояние «не дома» задаёт baseline и не запускает автоматизацию ухода. Повторные одинаковые состояния не эмитятся.
+- Совпадение только по SSID не является криптографическим доказательством присутствия: одинаковое имя сети может встречаться в другом месте. BSSID/набор точек доступа можно добавить как дополнительную проверку при настройке.
 
-Источники не должны содержать логику управления устройствами. Они только публикуют события. RuleEngine и safety policy остаются единственными путями выполнения действий.
-
-### NFC: безопасность и ограничения
+## NFC: безопасность и ограничения
 - Метка содержит идентификатор правила или opaque tag token, но не команды устройств, пароли и API-токены.
 - Сканирование не является доказательством личности пользователя: NDEF-метку можно прочитать и клонировать.
 - Опасные действия (замки, нагреватели, плиты, удалённый shell и т.п.) не выполняются автоматически только из-за NFC.
 - Неизвестная, отключённая или отвязанная метка не запускает сценарий.
-- Android обычно dispatch-ит NDEF при включённом экране/разблокированном устройстве; ReaderMode предназначен для foreground Activity. Поведение при фоне/экране выключенном должно быть проверено на конкретной версии Android.
+- Android dispatch и фоновое поведение NFC должны быть проверены на конкретной версии Android.
 
 ## Текущая модель хранения
 Rule table: id, name, enabled, triggerType, triggerConfiguration, createdAt.
 Conditions: ruleId, position, type, configuration.
 Actions: ruleId, position, deviceId, capabilityKey, parameters.
-Связи удаляются каскадно вместе с правилом. Room migration v1→v2 добавляет новые таблицы без удаления существующих данных.
+Триггеры Wi-Fi используют уже существующее строковое поле triggerType; миграция Room для их добавления не требуется.
 
 ## Безопасность
 - Секреты хранить через Android Keystore, не в Git, логах или NDEF.
