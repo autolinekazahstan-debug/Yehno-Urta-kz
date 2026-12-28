@@ -43,9 +43,6 @@ class RuleEngine(
     suspend fun runManually(ruleId: String): RuleExecutionResult {
         val rule = rules.getRule(ruleId) ?: return RuleExecutionResult.Rejected("Scenario was not found.")
         if (!rule.enabled) return RuleExecutionResult.Rejected("Scenario is disabled.")
-        if (rule.trigger.type != MANUAL_TRIGGER) {
-            return RuleExecutionResult.Rejected("This scenario is not configured for manual launch.")
-        }
         return executeActions(rule)
     }
 
