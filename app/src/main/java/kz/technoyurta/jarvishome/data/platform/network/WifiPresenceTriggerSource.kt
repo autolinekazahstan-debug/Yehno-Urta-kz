@@ -46,6 +46,7 @@ class WifiPresenceTriggerSource(
 
         val wifiNetworks = mutableSetOf<Network>()
         var lastKnownPresence: Boolean? = null
+        val closeSource: () -> Unit = { close() }
 
         fun publish(isHome: Boolean) {
             val previous = lastKnownPresence
@@ -77,7 +78,7 @@ class WifiPresenceTriggerSource(
                 wifiNetworks.add(network)
                 val ssid = readSsid(capabilities) ?: run {
                     trySend(TriggerEvent.SourceUnavailable(id, "Android did not expose the current Wi-Fi name."))
-                    close()
+                    closeSource()
                     return
                 }
                 publish(ssid == configuredSsid)
