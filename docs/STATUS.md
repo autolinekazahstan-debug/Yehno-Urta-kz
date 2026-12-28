@@ -2,42 +2,50 @@
 
 Проверка: 29 декабря 2026 года.
 
-## Репозиторий и CI
-- Репозиторий: https://github.com/autolinekazahstan-debug/Yehno-Urta-kz
-- Основная ветка: main.
-- Room и RuleEngine foundation прошли CI ранее.
-- Wi-Fi trigger core + TriggerRuntime: run 52410117182 — Build debug APK, unit tests и artifact upload успешны.
-- Wi-Fi transport observer (включая сеть без интернета): run 52410202517 — Build debug APK, unit tests и artifact upload успешны.
-- Тесты для wifi_away и запрета ручного запуска Wi-Fi правила: run 52410275454 — Build debug APK, unit tests и artifact upload успешны.
-- Последний небольшой fix: точное сравнение SSID с учётом регистра, commit 618e9f67327571c601d915e8f9a88274552a4f22. Его CI run 52410356850 ещё выполняется на момент этой записи.
+## Репозиторий
+- https://github.com/autolinekazahstan-debug/Yehno-Urta-kz
+- Основная ветка: main (одна ветка).
 
-## Реализовано
-- Kotlin + Compose, RU/KZ, графитово-красная дизайн-система с золотом и бирюзой.
-- Room v1: Home, Room, Device, DeviceCapability.
-- Room v2: AutomationRule, Condition, Action; migration v1→v2.
-- LocalAutomationRepository, включая выбор включённых правил по trigger type.
-- IntegrationAdapter, IntegrationRegistry, CommandDispatcher.
-- RuleEngine: ручной запуск и автоматическая маршрутизация wifi_home / wifi_away.
-- TriggerSource / TriggerEvent / TriggerRuntime.
-- WifiPresenceTriggerSource: события смены присутствия по SSID, без фонового сканирования; unknown state fail-safe.
-- Unit tests для RuleEngine и TriggerRuntime.
+## Реализовано в этом этапе
+- AppGraph объединяет Room repositories, RuleEngine и CommandDispatcher.
+- Экран сценариев показывает реальные записи из Room, обновляется через Flow.
+- Добавлены создание, редактирование, удаление, включение/выключение сценариев.
+- Добавлен выбор ручного, wifi_home и wifi_away триггеров.
+- Добавлен выбор существующего controllable устройства и capability.
+- Сценарии без действий остаются выключенными черновиками.
+- Добавлена ручная проверка автоматического сценария через тот же RuleEngine.
+- Добавлен локальный ввод и сохранение домашнего SSID.
+- При включении мониторинга запрашиваются coarse/fine permission; поддерживается approximate.
+- При выключенной системной геолокации приложение открывает Android Location Settings.
+- Добавлен HomeControlService с постоянным уведомлением и foreground types connectedDevice + location.
+- Добавлена остановка сервиса, защита от повторного запуска и fail-closed остановка при недоступном SSID.
+- В редакторе сценариев изменения первого действия не удаляют остальные действия.
+- UI сценариев прокручивается на небольших экранах.
+- RU/KZ тексты для уведомления и настроек.
 
-## Не реализовано
-- RuleEngine и repositories ещё не подключены к Compose UI.
-- Нет редактора правил и кнопки ручного запуска на экране.
-- Нет настройки и сохранения домашнего SSID в UI.
-- Нет runtime permission request для ACCESS_FINE_LOCATION.
-- TriggerRuntime ещё не запущен из Foreground Service; фоновая работа не включена.
-- Нет NSD/mDNS discovery и production device adapters.
-- Нет теста Room migration на реальном Android SQLite runtime.
-- Нет физической проверки Wi-Fi transitions на целевом телефоне.
+## CI
+- Run 52411222593 — Build debug APK, unit tests и artifact upload: success.
+- Run 52411344821 — Build debug APK, unit tests и artifact upload: success.
+- Run 52411632282 — Build debug APK, unit tests и artifact upload: success.
+- Run 52411701594 — сборка и unit tests прошли; job ещё выполняет завершающие шаги на момент проверки.
+- Более поздние изменения foreground location и разрешений проходят отдельные Actions runs; окончательный статус нужно сверить с последним run для HEAD main.
+
+## Не реализовано / требует проверки
+- Production adapters отсутствуют; IntegrationRegistry пока пуст.
+- NSD/mDNS discovery не реализован.
+- UI управления домами и комнатами не завершён.
+- Room migration v1 → v2 требует instrumentation test.
+- Нет физической проверки переходов Wi-Fi на целевом телефоне.
+- Нет проверки работы сервиса после перезагрузки, при battery saver и OEM ограничениях.
+- Нельзя обещать 24/7 работу на Xiaomi/MIUI до физической проверки.
+- Нет истории реальных команд и источников.
 
 ## Следующий этап
-1. Подключить Room repositories к Compose UI и создать редактор правил.
-2. Добавить экран настройки домашней Wi-Fi сети и запрос разрешения только при включении presence.
-3. Подключить TriggerRuntime к opt-in Foreground Service с понятным уведомлением.
-4. Проверить приход/уход, переходы между точками доступа, отключение интернета, отзыв разрешения и перезагрузку на физическом телефоне.
-5. Затем переходить к NFC и NSD/mDNS по очереди.
+1. Дождаться зелёного CI на последнем HEAD.
+2. Собрать и проверить APK на реальном телефоне.
+3. Проверить приход/уход, переключение между точками доступа, Wi-Fi без интернета, выключенную геолокацию и отзыв permission.
+4. Добавить Room instrumentation test для миграции и persistence.
+5. Затем перейти к NSD/mDNS discovery и первому реальному локальному adapter.
 
-## Качество
-Никаких демонстрационных устройств. Не считать Discovered равным Connected, а Connected — равным Controllable. Не считать Wi-Fi SSID или NFC-метку надёжной аутентификацией. Не сообщать об успешном выполнении команды без подтверждения адаптера.
+## Критерии честного статуса
+Найденное устройство не считается подключённым. Подключённое устройство не считается управляемым без подтверждённых capabilities. Принятое событие не считается успешно выполненной командой без ответа адаптера.
