@@ -1,20 +1,25 @@
-# Project status — Techno Yurta / Jarvis smart-home concept
+# Текущий статус проекта
 
-Last reviewed: 2026-12-26. Default branch: `main`.
+Последняя проверка: 29 декабря 2026 года.
 
-## Реализовано
-- Product vision, architecture, MVP acceptance criteria, roadmap and technical audit.
-- The repository is at Stage 0; no production implementation is claimed.
+## Реализовано в репозитории
 
-## В работе
-- Hardware pilot planning and Android connection MVP scope.
-- Safety policy for voice-triggered home actions.
+- Отдельный Android-проект Kotlin + Jetpack Compose.
+- Стартовый экран Jarvis Home на русском языке.
+- Валидация адреса Home Assistant с запретом незашифрованного внешнего HTTP.
+- Unit-тесты валидатора.
+- GitHub Actions: debug-сборка, unit-тесты и публикация APK как artifact.
 
-## Запланировано
-- Home Assistant-first local control prototype.
-- RU/KZ local voice pipeline and explicit confirmation for sensitive actions.
-- Validate one real device end-to-end before expanding integrations.
+## Пока не реализовано
 
-## Блокеры
-- No hardware pilot, live entity control or working Jarvis smart-home service exists yet.
-- Do not market planned features as available until tested on actual devices.
+- OAuth/PKCE и защищённое хранение токенов.
+- Реальное сетевое подключение к Home Assistant.
+- Получение сущностей и состояний по WebSocket.
+- Управление устройствами и подтверждение фактического результата.
+- Интеграция YandexStation / Алисы.
+- Голосовой ввод, TTS и сценарий «Я дома».
+- Тестирование на реальном Android-устройстве и домашнем оборудовании.
+
+## Текущий статус
+
+**Android foundation начат; функциональная интеграция Home Assistant ещё не готова.** Успешная CI-сборка будет подтверждена только результатом GitHub Actions.
