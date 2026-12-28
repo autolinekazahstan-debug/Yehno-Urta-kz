@@ -75,13 +75,50 @@ class RuleEngineTest {
         assertEquals(0, adapter.executeCount)
     }
 
+    @Test fun homePresenceRunsOnlyWifiHomeRules() = runBlocking {
+        val adapter = FakeAdapter()
+        val homeRule = rule(triggerType = RuleEngine.WIFI_HOME_TRIGGER)
+        val engine = engine(homeRule, adapter, device())
+
+        val results = engine.onTriggerEvent(TriggerEvent.PresenceChanged(isHome = true))
+
+        assertEquals(1, results.size)
+        assertEquals(homeRule.id, results.single().ruleId)
+        assertEquals(RuleExecutionResult.Completed(1), results.single().result)
+        assertEquals(1, adapter.executeCount)
+    }
+
+    @Test fun awayPresenceDoesNotRunHomeRule() = runBlocking {
+        val adapter = FakeAdapter()
+        val homeRule = rule(triggerType = RuleEngine.WIFI_HOME_TRIGGER)
+        val engine = engine(homeRule, adapter, device())
+
+        val results = engine.onTriggerEvent(TriggerEvent.PresenceChanged(isHome = false))
+
+        assertTrue(results.isEmpty())
+        assertEquals(0, adapter.executeCount)
+    }
+
+    @Test fun unavailableTriggerSourceNeverRunsRules() = runBlocking {
+        val adapter = FakeAdapter()
+        val engine = engine(rule(triggerType = RuleEngine.WIFI_HOME_TRIGGER), adapter, device())
+
+        val results = engine.onTriggerEvent(
+            TriggerEvent.SourceUnavailable("wifi_presence", "Permission denied")
+        )
+
+        assertTrue(results.isEmpty())
+        assertEquals(0, adapter.executeCount)
+    }
+
     private fun rule(
         enabled: Boolean = true,
-        conditions: List<AutomationCondition> = emptyList()
+        conditions: List<AutomationCondition> = emptyList(),
+        triggerType: String = RuleEngine.MANUAL_TRIGGER
     ) = Automation(
         id = "scene-night",
         name = "Night",
-        trigger = AutomationTrigger(RuleEngine.MANUAL_TRIGGER),
+        trigger = AutomationTrigger(triggerType),
         conditions = conditions,
         actions = listOf(SceneAction("lamp-1", "power", mapOf("value" to "off"))),
         enabled = enabled
@@ -99,6 +136,8 @@ class RuleEngineTest {
     private fun engine(rule: Automation, adapter: FakeAdapter, device: Device?) = RuleEngine(
         rules = object : RuleStore {
             override suspend fun getRule(ruleId: String) = rule.takeIf { it.id == ruleId }
+            override suspend fun getEnabledRules(triggerType: String) =
+                listOf(rule).filter { it.enabled && it.trigger.type == triggerType }
         },
         devices = RuleDeviceLookup { deviceId -> device?.takeIf { it.id == deviceId } },
         dispatcher = CommandDispatcher(IntegrationRegistry(listOf(adapter))),
