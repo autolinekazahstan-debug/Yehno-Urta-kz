@@ -59,4 +59,6 @@
     <string name="footer_local_first">LOCAL FIRST • RUSSIAN / KAZAKH • JARVIS HOME</string>
     <string name="discovery_not_ready_title">Поиск устройств ещё не включён</string>
     <string name="discovery_not_ready_description">Сетевое обнаружение появится на этапе 3. Сейчас приложение не сканирует сеть и не отправляет запросы устройствам.</string>
+    <string name="presence_notification_text">Jarvis отслеживает подключение к домашней Wi-Fi сети.</string>
+    <string name="presence_channel_name">Домашнее присутствие</string>
 </resources>
