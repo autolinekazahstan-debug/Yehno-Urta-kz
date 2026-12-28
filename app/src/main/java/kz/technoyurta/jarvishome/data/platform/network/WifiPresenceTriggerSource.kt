@@ -22,7 +22,8 @@ import kz.technoyurta.jarvishome.core.runtime.TriggerSource
  */
 class WifiPresenceTriggerSource(
     context: Context,
-    private val homeSsid: () -> String
+    private val homeSsid: () -> String,
+    private val previousPresence: () -> Boolean? = { null }
 ) : TriggerSource {
     override val id: String = "wifi_presence"
 
@@ -48,14 +49,14 @@ class WifiPresenceTriggerSource(
         }
 
         val wifiNetworks = mutableSetOf<Network>()
-        var lastKnownPresence: Boolean? = null
+        var lastKnownPresence: Boolean? = previousPresence()
         val closeSource: () -> Unit = { close() }
 
         fun publish(isHome: Boolean) {
             val previous = lastKnownPresence
             lastKnownPresence = isHome
             if (previous == null) {
-                // Publish the initial state for the dashboard without firing an away automation.
+                // First-ever baseline: publish it, but only an initial home state may run a home rule.
                 trySend(TriggerEvent.PresenceInitialized(isHome))
                 if (isHome) trySend(TriggerEvent.PresenceChanged(true))
             } else if (previous != isHome) {
