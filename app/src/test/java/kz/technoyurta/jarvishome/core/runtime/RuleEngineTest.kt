@@ -100,7 +100,7 @@ class RuleEngineTest {
         rules = object : RuleStore {
             override suspend fun getRule(ruleId: String) = rule.takeIf { it.id == ruleId }
         },
-        devices = RuleDeviceLookup { device?.takeIf { it.id == it.id } },
+        devices = RuleDeviceLookup { deviceId -> device?.takeIf { it.id == deviceId } },
         dispatcher = CommandDispatcher(IntegrationRegistry(listOf(adapter))),
         now = { 100L },
         commandId = { "test-command" }
