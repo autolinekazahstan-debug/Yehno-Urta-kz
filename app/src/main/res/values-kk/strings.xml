@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Jarvis Home</string>
+    <string name="brand_label">ТЕХНОЮРТА</string>
+    <string name="home_title">Үйіңіз. Өз ережеңіз.</string>
+    <string name="home_subtitle">Үйді басқару бір қарапайым экраннан басталады.</string>
+    <string name="jarvis_label">JARVIS HOME</string>
+    <string name="jarvis_setup_title">Үй орталығы бапталмаған</string>
+    <string name="jarvis_setup_description">Телефонды үйдегі Wi-Fi желісіне қосыңыз. Содан кейін үйлесімді құрылғыларды іздейміз.</string>
+    <string name="status_not_configured">БАПТАУДЫ КҮТУДЕ</string>
+    <string name="section_devices">Құрылғылар</string>
+    <string name="devices_count_zero">0 қосылған</string>
+    <string name="devices_empty_title">Әзірге мұнда тыныш</string>
+    <string name="devices_empty_description">Құрылғылар табылғанда, мұнда бөлмелер, жарық, проектор, датчиктер және қолжетімді әрекеттер көрсетіледі.</string>
+    <string name="discovery_coming_soon">Құрылғыларды автоматты іздеу — келесі кезең</string>
+    <string name="section_scenes">Үй сценарийлері</string>
+    <string name="scenes_soon">Кейін бапталады</string>
+    <string name="scene_home">Мен үйдемін</string>
+    <string name="scene_home_hint">Үйді қарсы алуға дайындайды</string>
+    <string name="scene_away">Мен кетіп барамын</string>
+    <string name="scene_away_hint">Үйді ешкім жоқ режиміне ауыстырады</string>
+    <string name="scene_movie">Кино</string>
+    <string name="scene_movie_hint">Проектор және мультимедиа</string>
+    <string name="scene_night">Түн</string>
+    <string name="scene_night_hint">Тыныш режим және жарық</string>
+    <string name="footer_local_first">LOCAL FIRST • ҚАЗАҚША / ОРЫСША • JARVIS HOME</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Jarvis Home</string>
+    <string name="brand_label">ТЕХНОЮРТА</string>
+    <string name="home_title">Ваш дом. Ваши правила.</string>
+    <string name="home_subtitle">Управление домом начинается с одного простого экрана.</string>
+    <string name="jarvis_label">JARVIS HOME</string>
+    <string name="jarvis_setup_title">Домашний центр не настроен</string>
+    <string name="jarvis_setup_description">Подключите телефон к домашнему Wi-Fi. Затем найдём совместимые устройства.</string>
+    <string name="status_not_configured">ОЖИДАЕТ НАСТРОЙКИ</string>
+    <string name="section_devices">Устройства</string>
+    <string name="devices_count_zero">0 подключено</string>
+    <string name="devices_empty_title">Пока здесь тихо</string>
+    <string name="devices_empty_description">Когда найдём устройства, здесь появятся комнаты, свет, проектор, датчики и доступные действия.</string>
+    <string name="discovery_coming_soon">Автопоиск устройств — следующий этап</string>
+    <string name="section_scenes">Сценарии дома</string>
+    <string name="scenes_soon">Будут настроены позже</string>
+    <string name="scene_home">Я дома</string>
+    <string name="scene_home_hint">Встречает и готовит дом</string>
+    <string name="scene_away">Я ухожу</string>
+    <string name="scene_away_hint">Переводит дом в режим отсутствия</string>
+    <string name="scene_movie">Кино</string>
+    <string name="scene_movie_hint">Проектор и мультимедиа</string>
+    <string name="scene_night">Ночь</string>
+    <string name="scene_night_hint">Тихий режим и свет</string>
+    <string name="footer_local_first">LOCAL FIRST • RUSSIAN / KAZAKH • JARVIS HOME</string>
+</resources>
