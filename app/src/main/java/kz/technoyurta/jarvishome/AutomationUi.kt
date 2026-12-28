@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -38,6 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,7 +79,7 @@ fun AutomationScenesScreen(graph: AppGraph, language: String) {
     var feedback by rememberSaveable { mutableStateOf<String?>(null) }
     val kk = language == "kk"
 
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(if (kk) "Сценарийлер" else "Сценарии", color = UiText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(if (kk) "Ережелер телефонда сақталады. Әрекеттер тек расталған құрылғыларға жіберіледі." else "Правила хранятся на телефоне. Команды отправляются только проверенным устройствам.", color = UiMuted, fontSize = 13.sp)
@@ -260,7 +263,7 @@ private fun AutomationEditorDialog(
                 onClick = {
                     val actions = if (canCreateAction) {
                         listOf(SceneAction(selectedDevice, selectedCapability, if (parameterValue.isBlank()) emptyMap() else mapOf("value" to parameterValue)))
-                    } else emptyList()
+                    } else initial?.actions.orEmpty()
                     onSave(
                         Automation(
                             id = initial?.id ?: UUID.randomUUID().toString(),
