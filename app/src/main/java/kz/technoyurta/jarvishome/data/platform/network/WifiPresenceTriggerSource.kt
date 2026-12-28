@@ -6,9 +6,7 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
-import android.os.Build
 import java.util.Locale
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -62,20 +60,14 @@ class WifiPresenceTriggerSource(
 
         fun readSsid(capabilities: NetworkCapabilities): String? {
             if (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null
-            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                capabilities.transportInfo as? WifiInfo
-            } else {
-                @Suppress("DEPRECATION")
-                wifi.connectionInfo
-            } ?: return null
+            @Suppress("DEPRECATION")
+            val info = wifi.connectionInfo ?: return null
             val ssid = info.ssid
             if (ssid.isNullOrBlank() || ssid == WifiManager.UNKNOWN_SSID) return null
             return normalizeSsid(ssid)
         }
 
-        val callback = object : ConnectivityManager.NetworkCallback(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) FLAG_INCLUDE_LOCATION_INFO else 0
-        ) {
+        val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 defaultNetwork = network
             }
@@ -127,7 +119,4 @@ class WifiPresenceTriggerSource(
     private fun normalizeSsid(value: String): String =
         value.trim().removeSurrounding("\"").lowercase(Locale.ROOT)
 
-    private companion object {
-        const val FLAG_INCLUDE_LOCATION_INFO = 1
-    }
 }
