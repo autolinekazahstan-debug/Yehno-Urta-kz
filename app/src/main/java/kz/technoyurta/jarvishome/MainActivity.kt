@@ -120,6 +120,7 @@ private fun JarvisHomeApp(
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
     var showVoiceInfo by remember { mutableStateOf(false) }
+    var showDiscoveryInfo by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = Background,
@@ -156,7 +157,7 @@ private fun JarvisHomeApp(
                     onOpenScenes = { selectedTab = AppTab.SCENES },
                     onVoiceClick = { showVoiceInfo = true }
                 )
-                AppTab.ROOMS -> RoomsScreen(onFindDevices = { showVoiceInfo = true })
+                AppTab.ROOMS -> RoomsScreen(onFindDevices = { showDiscoveryInfo = true })
                 AppTab.SCENES -> ScenesScreen()
                 AppTab.HISTORY -> HistoryScreen()
                 AppTab.SETTINGS -> SettingsScreen(
@@ -175,6 +176,20 @@ private fun JarvisHomeApp(
             text = { Text(stringResource(R.string.feature_not_ready_voice), color = TextSecondary) },
             confirmButton = {
                 TextButton(onClick = { showVoiceInfo = false }) {
+                    Text(stringResource(R.string.action_understood), color = Red)
+                }
+            }
+        )
+    }
+
+    if (showDiscoveryInfo) {
+        AlertDialog(
+            onDismissRequest = { showDiscoveryInfo = false },
+            containerColor = Elevated,
+            title = { Text(stringResource(R.string.discovery_not_ready_title), color = Gold) },
+            text = { Text(stringResource(R.string.discovery_not_ready_description), color = TextSecondary) },
+            confirmButton = {
+                TextButton(onClick = { showDiscoveryInfo = false }) {
                     Text(stringResource(R.string.action_understood), color = Red)
                 }
             }
