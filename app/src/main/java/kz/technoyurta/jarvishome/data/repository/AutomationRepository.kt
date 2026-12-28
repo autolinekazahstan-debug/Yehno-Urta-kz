@@ -20,6 +20,9 @@ interface AutomationRepository : RuleStore {
 class LocalAutomationRepository(private val dao: AutomationDao) : AutomationRepository {
     override fun observeRules(): Flow<List<Automation>> = dao.observeRules().map { it.map { row -> row.toDomain() } }
     override suspend fun getRule(ruleId: String): Automation? = dao.getRule(ruleId)?.toDomain()
+    override suspend fun getEnabledRules(triggerType: String): List<Automation> =
+        dao.getEnabledRulesByTrigger(triggerType).map { it.toDomain() }
+
     override suspend fun save(rule: Automation, createdAtEpochMs: Long) {
         dao.replaceRule(rule.toRuleEntity(createdAtEpochMs), rule.toConditionEntities(), rule.toActionEntities())
     }
