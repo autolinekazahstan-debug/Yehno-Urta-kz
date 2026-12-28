@@ -19,6 +19,9 @@ interface AutomationDao {
     @Transaction @Query("SELECT * FROM automation_rules WHERE id = :ruleId LIMIT 1")
     suspend fun getRule(ruleId: String): AutomationRuleWithDetails?
 
+    @Transaction @Query("SELECT * FROM automation_rules WHERE enabled = 1 AND triggerType = :triggerType ORDER BY name COLLATE NOCASE")
+    suspend fun getEnabledRulesByTrigger(triggerType: String): List<AutomationRuleWithDetails>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertRule(rule: AutomationRuleEntity)
 
