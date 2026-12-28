@@ -57,4 +57,6 @@
     <string name="nav_history">История</string>
     <string name="nav_settings">Настройки</string>
     <string name="footer_local_first">LOCAL FIRST • RUSSIAN / KAZAKH • JARVIS HOME</string>
+    <string name="discovery_not_ready_title">Поиск устройств ещё не включён</string>
+    <string name="discovery_not_ready_description">Сетевое обнаружение появится на этапе 3. Сейчас приложение не сканирует сеть и не отправляет запросы устройствам.</string>
 </resources>
