@@ -15,6 +15,7 @@ import kz.technoyurta.jarvishome.core.model.DeviceCapability
 import kz.technoyurta.jarvishome.core.model.DeviceCommand
 import kz.technoyurta.jarvishome.core.model.DeviceState
 import kz.technoyurta.jarvishome.core.model.SceneAction
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -109,6 +110,19 @@ class RuleEngineTest {
 
         assertTrue(results.isEmpty())
         assertEquals(0, adapter.executeCount)
+    }
+
+    @Test fun triggerRuntimeCollectsEventsAndRoutesThemToEngine() = runBlocking {
+        val adapter = FakeAdapter()
+        val engine = engine(rule(triggerType = RuleEngine.WIFI_HOME_TRIGGER), adapter, device())
+        val source = object : TriggerSource {
+            override val id = "fake_presence"
+            override fun events() = flowOf(TriggerEvent.PresenceChanged(isHome = true))
+        }
+
+        TriggerRuntime(engine, listOf(source)).run()
+
+        assertEquals(1, adapter.executeCount)
     }
 
     private fun rule(
