@@ -58,7 +58,7 @@ class HomeControlService : Service() {
                 val graph = AppGraph(applicationContext)
                 TriggerRuntime(
                     engine = graph.ruleEngine,
-                    sources = listOf(WifiPresenceTriggerSource(applicationContext) { preferences.homeSsid }),
+                    sources = listOf(WifiPresenceTriggerSource(applicationContext, { preferences.homeSsid }) { preferences.presenceIsHome }),
                     onEvent = { event ->
                         val presence = when (event) {
                             is TriggerEvent.PresenceInitialized -> event.isHome
