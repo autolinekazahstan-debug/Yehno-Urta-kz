@@ -301,8 +301,9 @@ private fun AutomationEditorDialog(
 fun PresenceSettingsCard(context: Context, language: String) {
     val kk = language == "kk"
     val preferences = remember(context) { AppPreferences(context) }
+    val presenceFlow = remember(preferences) { preferences.observePresence() }
     var ssid by rememberSaveable { mutableStateOf(preferences.homeSsid) }
-    val presence by preferences.observePresence().collectAsState(initial = preferences.presenceSnapshot())
+    val presence by presenceFlow.collectAsState(initial = preferences.presenceSnapshot())
     val monitoring = presence.monitoring
     var message by rememberSaveable { mutableStateOf<String?>(null) }
 
