@@ -38,7 +38,10 @@ class WifiPresenceTriggerSource(
             return@callbackFlow
         }
 
-        if (appContext.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        val hasLocationPermission =
+            appContext.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                appContext.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (!hasLocationPermission) {
             trySend(TriggerEvent.SourceUnavailable(id, "Location permission is required to identify the connected Wi-Fi network."))
             close()
             return@callbackFlow
