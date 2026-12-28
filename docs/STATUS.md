@@ -19,16 +19,16 @@
 - При выключенной системной геолокации приложение открывает Android Location Settings.
 - Добавлен HomeControlService с постоянным уведомлением и foreground types connectedDevice + location.
 - Добавлена остановка сервиса, защита от повторного запуска и fail-closed остановка при недоступном SSID.
-- В редакторе сценариев изменения первого действия не удаляют остальные действия.
-- UI сценариев прокручивается на небольших экранах.
-- RU/KZ тексты для уведомления и настроек.
+- Текущее состояние «дома / не дома / неизвестно» сохраняется локально и показывается в настройках.
+- Начальный PresenceInitialized обновляет панель, не запуская ложный сценарий ухода.
+- Предыдущее состояние используется как baseline после рестарта, чтобы не повторять один и тот же триггер.
+- При запуске без Wi-Fi корректно определяется away baseline.
+- UI не даёт менять SSID во время активного мониторинга.
+- RU/KZ тексты и объяснение location permission / privacy.
 
 ## CI
-- Run 52411222593 — Build debug APK, unit tests и artifact upload: success.
-- Run 52411344821 — Build debug APK, unit tests и artifact upload: success.
-- Run 52411632282 — Build debug APK, unit tests и artifact upload: success.
-- Run 52411701594 — сборка и unit tests прошли; job ещё выполняет завершающие шаги на момент проверки.
-- Более поздние изменения foreground location и разрешений проходят отдельные Actions runs; окончательный статус нужно сверить с последним run для HEAD main.
+- Несколько последовательных runs подтверждали Build debug APK, unit tests и artifact upload success.
+- Последние изменения PresenceSnapshot, baseline и source lifecycle находятся в Actions; окончательный статус нужно сверить по run для последнего HEAD main.
 
 ## Не реализовано / требует проверки
 - Production adapters отсутствуют; IntegrationRegistry пока пуст.
