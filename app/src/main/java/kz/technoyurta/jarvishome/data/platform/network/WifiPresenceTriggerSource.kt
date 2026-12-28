@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import java.util.Locale
 import kotlinx.coroutines.channels.awaitClose
@@ -44,7 +45,7 @@ class WifiPresenceTriggerSource(
             return@callbackFlow
         }
 
-        var defaultNetwork: Network? = null
+        val wifiNetworks = mutableSetOf<Network>()
         var lastKnownPresence: Boolean? = null
 
         fun publish(isHome: Boolean) {
@@ -61,7 +62,7 @@ class WifiPresenceTriggerSource(
         fun readSsid(capabilities: NetworkCapabilities): String? {
             if (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null
             @Suppress("DEPRECATION")
-            val info = wifi.connectionInfo ?: return null
+            val info = try { wifi.connectionInfo } catch (_: SecurityException) { null } ?: return null
             val ssid = info.ssid
             if (ssid.isNullOrBlank() || ssid == WifiManager.UNKNOWN_SSID) return null
             return normalizeSsid(ssid)
@@ -69,15 +70,12 @@ class WifiPresenceTriggerSource(
 
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                defaultNetwork = network
+                wifiNetworks.add(network)
             }
 
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                if (defaultNetwork != network) return
-                if (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                    publish(false)
-                    return
-                }
+                if (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return
+                wifiNetworks.add(network)
                 val ssid = readSsid(capabilities) ?: run {
                     trySend(TriggerEvent.SourceUnavailable(id, "Android did not expose the current Wi-Fi name."))
                     return
@@ -86,27 +84,17 @@ class WifiPresenceTriggerSource(
             }
 
             override fun onLost(network: Network) {
-                if (defaultNetwork == network) {
-                    defaultNetwork = null
-                    publish(false)
-                }
+                wifiNetworks.remove(network)
+                if (wifiNetworks.isEmpty()) publish(false)
             }
         }
 
         try {
-            connectivity.registerDefaultNetworkCallback(callback)
-            connectivity.activeNetwork?.let { active ->
-                defaultNetwork = active
-                connectivity.getNetworkCapabilities(active)?.let { capabilities ->
-                    if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                        val ssid = readSsid(capabilities)
-                        if (ssid != null) publish(ssid == configuredSsid)
-                        else trySend(TriggerEvent.SourceUnavailable(id, "Android did not expose the current Wi-Fi name."))
-                    } else {
-                        publish(false)
-                    }
-                }
-            }
+            val request = NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .build()
+            // This observes Wi-Fi transports even when the access point has no internet.
+            connectivity.registerNetworkCallback(request, callback)
         } catch (security: SecurityException) {
             trySend(TriggerEvent.SourceUnavailable(id, "Wi-Fi identity permission was denied."))
             close()
