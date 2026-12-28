@@ -57,4 +57,6 @@
     <string name="nav_history">Тарих</string>
     <string name="nav_settings">Баптаулар</string>
     <string name="footer_local_first">LOCAL FIRST • ҚАЗАҚША / ОРЫСША • JARVIS HOME</string>
+    <string name="discovery_not_ready_title">Құрылғыларды іздеу әлі қосылмаған</string>
+    <string name="discovery_not_ready_description">Желіден құрылғыларды іздеу 3-кезеңде қосылады. Қазір қолданба желіні сканерлемейді және құрылғыларға сұрау жібермейді.</string>
 </resources>
