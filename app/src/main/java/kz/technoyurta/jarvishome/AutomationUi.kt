@@ -4,6 +4,9 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -307,6 +310,11 @@ fun PresenceSettingsCard(context: Context, language: String) {
             message = if (kk) "Алдымен үй Wi-Fi желісінің атауын сақтаңыз." else "Сначала сохраните имя домашней Wi-Fi сети."
             return
         }
+        if (!isSystemLocationEnabled(context)) {
+            message = if (kk) "Wi-Fi атауын анықтау үшін Android баптауларында геолокацияны қосыңыз." else "Для чтения имени Wi-Fi включите геолокацию в настройках Android."
+            context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            return
+        }
         preferences.homeSsid = ssid
         context.startForegroundService(Intent(context, HomeControlService::class.java))
         monitoring = true
@@ -380,6 +388,15 @@ fun PresenceSettingsCard(context: Context, language: String) {
             )
             message?.let { Text(it, color = UiGold, fontSize = 12.sp) }
         }
+    }
+}
+
+private fun isSystemLocationEnabled(context: Context): Boolean {
+    val manager = context.getSystemService(LocationManager::class.java)
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        manager.isLocationEnabled
+    } else {
+        Settings.Secure.getInt(context.contentResolver, Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_OFF) != Settings.Secure.LOCATION_MODE_OFF
     }
 }
 
