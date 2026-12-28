@@ -49,6 +49,10 @@ interface DeviceDao {
     @Query("SELECT * FROM devices WHERE roomId = :roomId ORDER BY name COLLATE NOCASE")
     fun observeDevicesInRoom(roomId: String): Flow<List<DeviceWithCapabilities>>
 
+    @Transaction
+    @Query("SELECT * FROM devices WHERE id = :deviceId LIMIT 1")
+    suspend fun getDevice(deviceId: String): DeviceWithCapabilities?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDevice(device: DeviceEntity)
 
