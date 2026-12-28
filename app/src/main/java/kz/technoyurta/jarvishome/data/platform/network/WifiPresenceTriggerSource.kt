@@ -107,6 +107,14 @@ class WifiPresenceTriggerSource(
             return@callbackFlow
         }
 
+        // Network callbacks are replayed for matching networks, but explicitly establish
+        // an away baseline when the service starts with no Wi-Fi transport at all.
+        val existingWifiNetworks = connectivity.allNetworks.filter { network ->
+            connectivity.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        }
+        wifiNetworks.addAll(existingWifiNetworks)
+        if (existingWifiNetworks.isEmpty()) publish(false)
+
         awaitClose { connectivity.unregisterNetworkCallback(callback) }
     }
 
