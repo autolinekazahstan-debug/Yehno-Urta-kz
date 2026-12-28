@@ -322,8 +322,8 @@ fun PresenceSettingsCard(context: Context, language: String) {
     }
 
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true) startMonitoring()
-        else message = if (kk) "Wi-Fi атауын оқу үшін дәл орналасу рұқсаты қажет." else "Для чтения имени Wi-Fi нужно разрешение на точную геолокацию."
+        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true || grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true) startMonitoring()
+        else message = if (kk) "Wi-Fi атауын оқу үшін орналасу рұқсаты қажет." else "Для чтения имени Wi-Fi нужно разрешение геолокации."
     }
 
     Card(colors = CardDefaults.cardColors(containerColor = UiPanel), shape = RoundedCornerShape(20.dp)) {
@@ -373,7 +373,8 @@ fun PresenceSettingsCard(context: Context, language: String) {
             } else {
                 Button(
                     onClick = {
-                        if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                        if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                            context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                             startMonitoring()
                         } else {
                             locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
@@ -384,7 +385,7 @@ fun PresenceSettingsCard(context: Context, language: String) {
                 ) { Text(if (kk) "Қатысуды бақылауды қосу" else "Включить отслеживание присутствия") }
             }
             Text(
-                if (kk) "Android Wi-Fi атауын оқу үшін дәл орналасу рұқсатын және қосулы геолокация қызметін талап етеді. Jarvis тек SSID оқиды, GPS координаттарын жинамайды. SSID сәйкестігі жеке тұлғаны растамайды." else "Android требует точное разрешение геолокации и включённую службу геолокации для чтения имени Wi-Fi. Jarvis читает только SSID и не собирает GPS-координаты. Совпадение SSID не подтверждает личность пользователя.",
+                if (kk) "Android Wi-Fi атауын оқу үшін орналасу рұқсатын және қосулы геолокация қызметін талап етеді. Жақын орналасуды таңдауға болады. Jarvis тек SSID оқиды, GPS координаттарын жинамайды. SSID сәйкестігі жеке тұлғаны растамайды." else "Android требует разрешение геолокации и включённую службу геолокации для чтения имени Wi-Fi. Можно выбрать приблизительное местоположение. Jarvis читает только SSID и не собирает GPS-координаты. Совпадение SSID не подтверждает личность пользователя.",
                 color = UiMuted,
                 fontSize = 11.sp
             )
