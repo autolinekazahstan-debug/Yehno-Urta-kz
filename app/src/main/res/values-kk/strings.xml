@@ -61,4 +61,22 @@
     <string name="discovery_not_ready_description">Желіден құрылғыларды іздеу 3-кезеңде қосылады. Қазір қолданба желіні сканерлемейді және құрылғыларға сұрау жібермейді.</string>
     <string name="presence_notification_text">Jarvis үйдегі Wi-Fi желісіне қосылуды бақылап жатыр.</string>
     <string name="presence_channel_name">Үйде болуды бақылау</string>
+<string name="discovery_title">Үй желісінен іздеу</string>
+    <string name="discovery_subtitle">DNS-SD арқылы өзін жариялайтын сервистерді іздейміз.</string>
+    <string name="discovery_local_only">Жергілікті іздеу</string>
+    <string name="discovery_local_only_hint">Бұлтсыз, тіркеусіз және порттарды жаппай тексерусіз. Телефон мен құрылғылар бір желіде болуы керек.</string>
+    <string name="discovery_scanning">Іздеу жүріп жатыр…</string>
+    <string name="discovery_ready">ІЗДЕУГЕ ДАЙЫН</string>
+    <string name="discovery_start">Іздеуді бастау</string>
+    <string name="discovery_preparing">Іздеу дайындалуда…</string>
+    <string name="discovery_results">Табылған сервистер</string>
+    <string name="discovery_no_results_title">Әзірге ештеңе табылмады</string>
+    <string name="discovery_no_results_hint">Телефон үйдегі Wi-Fi желісіне қосылғанын тексер. Кейбір роутерлер клиенттерді оқшаулайды, ал барлық құрылғылар DNS-SD жарияламайды.</string>
+    <string name="discovery_empty">Іздеу аяқталды. Жарияланған сервистер табылмады.</string>
+    <string name="discovery_finished">Іздеу аяқталды.</string>
+    <string name="discovery_permission_error">Android желіні іздеуге рұқсат бермеді. Рұқсаттар мен жүйелік шектеулерді тексер.</string>
+    <string name="discovery_error">Іздеу орындалмады. Wi-Fi желісін тексеріп, қайтала.</string>
+    <string name="discovery_found_tag">ТАБЫЛДЫ</string>
+    <string name="discovery_not_paired">Тек табылды. Қосылмаған және басқарылмайды.</string>
+    <string name="discovery_compatibility_note">Тізім кең таралған сервис түрлерімен шектелген (Cast, AirPlay, HTTP, HomeKit және Matter). Бұл үйлесімділікті немесе басқару мүмкіндігін білдірмейді.</string>
 </resources>
