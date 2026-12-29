@@ -1,6 +1,7 @@
 package kz.technoyurta.jarvishome
 
 import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -298,6 +299,8 @@ private fun HomeScreen(
 
 @Composable
 private fun DiscoveryScreen(graph: AppGraph) {
+    val context = LocalContext.current
+    val networkDiagnostics = remember(context) { kz.technoyurta.jarvishome.data.platform.network.LanNetworkInspector.read(context) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val services = remember { androidx.compose.runtime.mutableStateListOf<kz.technoyurta.jarvishome.data.platform.network.DiscoveredLanService>() }
     var scanning by rememberSaveable { mutableStateOf(false) }
@@ -311,6 +314,25 @@ private fun DiscoveryScreen(graph: AppGraph) {
             }
             StateTag(if (scanning) stringResource(R.string.discovery_scanning) else stringResource(R.string.discovery_ready), if (scanning) Turquoise else Gold)
         }
+        CardPanel {
+            Text(stringResource(R.string.network_diagnostics_title), color = Gold, fontWeight = FontWeight.SemiBold)
+            val transportLabel = when (networkDiagnostics.transport) {
+                kz.technoyurta.jarvishome.data.platform.network.LanNetworkDiagnostics.Transport.WIFI -> stringResource(R.string.network_transport_wifi)
+                kz.technoyurta.jarvishome.data.platform.network.LanNetworkDiagnostics.Transport.ETHERNET -> stringResource(R.string.network_transport_ethernet)
+                kz.technoyurta.jarvishome.data.platform.network.LanNetworkDiagnostics.Transport.CELLULAR -> stringResource(R.string.network_transport_cellular)
+                kz.technoyurta.jarvishome.data.platform.network.LanNetworkDiagnostics.Transport.OTHER -> stringResource(R.string.network_transport_other)
+                else -> stringResource(R.string.network_transport_none)
+            }
+            Text(stringResource(R.string.network_transport_label, transportLabel), color = TextPrimary, fontSize = 13.sp)
+            Text(
+                stringResource(R.string.network_internet_label, if (networkDiagnostics.internetValidated) stringResource(R.string.network_internet_yes) else stringResource(R.string.network_internet_no)),
+                color = TextSecondary, fontSize = 12.sp
+            )
+            Text(stringResource(R.string.network_addresses_label), color = TextSecondary, fontSize = 12.sp)
+            Text(networkDiagnostics.localAddresses.joinToString().ifBlank { stringResource(R.string.network_addresses_unknown) }, color = TextPrimary, fontSize = 12.sp)
+            Text(stringResource(R.string.network_internet_not_required), color = Turquoise, fontSize = 11.sp, lineHeight = 16.sp)
+        }
+
         CardPanel {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Wifi, tint = Turquoise, contentDescription = null, modifier = Modifier.size(28.dp))
