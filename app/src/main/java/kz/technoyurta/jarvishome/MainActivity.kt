@@ -309,6 +309,7 @@ private fun DiscoveryScreen(graph: AppGraph) {
     val networkDiagnostics = remember(context) { kz.technoyurta.jarvishome.data.platform.network.LanNetworkInspector.read(context) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val services = remember { androidx.compose.runtime.mutableStateListOf<kz.technoyurta.jarvishome.data.platform.network.DiscoveredLanService>() }
+    val ssdpDevices = remember { androidx.compose.runtime.mutableStateListOf<kz.technoyurta.jarvishome.data.platform.network.DiscoveredSsdpDevice>() }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var progress by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<String?>(null) }
@@ -349,17 +350,22 @@ private fun DiscoveryScreen(graph: AppGraph) {
             }
             Button(onClick = {
                 if (!scanning) {
-                    services.clear(); result = null; scanning = true
+                    services.clear(); ssdpDevices.clear(); result = null; scanning = true
                     scope.launch {
                         try {
                             val found = graph.discoveryScanner.scan(
                                 onProgress = { p -> progress = "${p.index}/${p.total} • ${p.currentType}" },
                                 onService = { item ->
-                                    val key = item.serviceType.lowercase() + "|" + item.serviceName.lowercase()
-                                    if (services.none { it.serviceType.lowercase() + "|" + it.serviceName.lowercase() == key }) services.add(item)
+                                    if (services.none { it.identity == item.identity }) services.add(item)
                                 }
                             )
-                            result = if (found.isEmpty()) "EMPTY" else "FOUND"
+                            val upnpFound = graph.ssdpScanner.scan(
+                                onProgress = { label -> progress = label },
+                                onDevice = { device ->
+                                    if (ssdpDevices.none { it.identity == device.identity }) ssdpDevices.add(device)
+                                }
+                            )
+                            result = if (found.isEmpty() && upnpFound.isEmpty()) "EMPTY" else "FOUND"
                         } catch (_: SecurityException) { result = "PERMISSION" }
                         catch (_: Exception) { result = "ERROR" }
                         finally { scanning = false; progress = null }
@@ -385,7 +391,7 @@ private fun DiscoveryScreen(graph: AppGraph) {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.discovery_results), color = Gold, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            Spacer(Modifier.weight(1f)); StateTag(services.size.toString(), Turquoise)
+            Spacer(Modifier.weight(1f)); StateTag((services.size + ssdpDevices.size).toString(), Turquoise)
         }
         if (services.isEmpty()) CardPanel {
             Icon(Icons.Filled.Devices, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(28.dp))
@@ -403,6 +409,22 @@ private fun DiscoveryScreen(graph: AppGraph) {
             Text(item.endpoint, color = TextPrimary, fontSize = 13.sp)
             Text(stringResource(R.string.discovery_not_paired), color = Gold, fontSize = 11.sp)
         } }
+        if (ssdpDevices.isNotEmpty()) {
+            Text(stringResource(R.string.discovery_upnp_section), color = Gold, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            ssdpDevices.forEach { device -> CardPanel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Devices, tint = Turquoise, contentDescription = null)
+                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                        Text(device.searchTarget, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        Text(device.sourceAddress, color = TextSecondary, fontSize = 11.sp)
+                    }
+                    StateTag(stringResource(R.string.discovery_found_tag), Turquoise)
+                }
+                device.server?.let { Text(it, color = TextSecondary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                device.location?.let { Text(it, color = TextPrimary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                Text(stringResource(R.string.discovery_not_paired), color = Gold, fontSize = 11.sp)
+            } }
+        }
         Text(stringResource(R.string.discovery_compatibility_note), color = TextSecondary, fontSize = 11.sp, lineHeight = 16.sp)
     }
 }
