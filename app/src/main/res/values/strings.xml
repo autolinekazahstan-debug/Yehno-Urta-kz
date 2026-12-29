@@ -10,7 +10,7 @@
     <string name="status_not_checked">НЕ ПРОВЕРЕНА</string>
     <string name="status_setup">НАСТРОЙКА</string>
     <string name="network_status_title">Домашняя сеть</string>
-    <string name="network_status_unknown">Состояние сети будет проверено на следующем этапе.</string>
+    <string name="network_status_unknown">Нажми, чтобы проверить домашнюю сеть и найти устройства.</string>
     <string name="local_center_title">Локальный центр</string>
     <string name="local_center_not_running">Фоновый режим ещё не включён.</string>
     <string name="voice_preview_action">Голосовой Jarvis</string>
@@ -93,4 +93,5 @@
     <string name="network_addresses_label">Локальные IP-адреса</string>
     <string name="network_addresses_unknown">Адреса недоступны</string>
     <string name="network_internet_not_required">Для локального поиска интернет не нужен. Важна связь устройств в одной сети.</string>
+    <string name="network_status_tap">ОТКРЫТЬ ПОИСК УСТРОЙСТВ</string>
 </resources>
