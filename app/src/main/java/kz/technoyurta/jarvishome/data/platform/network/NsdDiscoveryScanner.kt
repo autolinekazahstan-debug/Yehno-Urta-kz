@@ -103,6 +103,7 @@ class NsdDiscoveryScanner(context: Context) {
             }
 
             override fun onServiceFound(info: NsdServiceInfo) {
+                if (!acceptingServices) return
                 if (!info.serviceType.equals(type, ignoreCase = true)) return
                 if (!seen.add(info.serviceName.lowercase(Locale.ROOT))) return
                 pending.addLast(info)
