@@ -55,7 +55,12 @@ class CommandDispatcher(private val registry: IntegrationRegistry) {
         val adapter = registry.get(device.integrationId)
             ?: return CommandResult.Rejected("No adapter is registered for this device.")
         return try {
-            adapter.execute(command)
+            when (val result = adapter.execute(command)) {
+                is CommandResult.Confirmed ->
+                    if (result.state.deviceId == device.id && !result.state.isStale) result
+                    else CommandResult.Failed("The adapter did not verify a fresh state for the target device.")
+                else -> result
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
