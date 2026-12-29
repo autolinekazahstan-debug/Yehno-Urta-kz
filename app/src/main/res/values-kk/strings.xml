@@ -10,7 +10,7 @@
     <string name="status_not_checked">ТЕКСЕРІЛМЕГЕН</string>
     <string name="status_setup">БАПТАУ</string>
     <string name="network_status_title">Үй желісі</string>
-    <string name="network_status_unknown">Желі күйі келесі кезеңде тексеріледі.</string>
+    <string name="network_status_unknown">Үй желісін тексеріп, құрылғыларды іздеу үшін бас.</string>
     <string name="local_center_title">Жергілікті орталық</string>
     <string name="local_center_not_running">Фондық режим әлі қосылмаған.</string>
     <string name="voice_preview_action">Jarvis дауыстық көмекшісі</string>
@@ -93,4 +93,5 @@
     <string name="network_addresses_label">Жергілікті IP мекенжайлары</string>
     <string name="network_addresses_unknown">Мекенжайлар қолжетімсіз</string>
     <string name="network_internet_not_required">Жергілікті іздеу үшін интернет қажет емес. Құрылғылар бір желіде болуы маңызды.</string>
+    <string name="network_status_tap">ҚҰРЫЛҒЫЛАРДЫ ІЗДЕУ</string>
 </resources>
