@@ -94,4 +94,6 @@
     <string name="network_addresses_unknown">Мекенжайлар қолжетімсіз</string>
     <string name="network_internet_not_required">Жергілікті іздеу үшін интернет қажет емес. Құрылғылар бір желіде болуы маңызды.</string>
     <string name="network_status_tap">ҚҰРЫЛҒЫЛАРДЫ ІЗДЕУ</string>
+
+    <string name="discovery_upnp_section">UPnP / SSDP құрылғылары</string>
 </resources>
