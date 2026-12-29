@@ -40,11 +40,21 @@ class IntegrationRegistryTest {
         assertEquals(0, adapter.executeCount)
     }
 
-    @Test fun validCommandIsRoutedToMatchingAdapter() = runBlocking {
+    @Test fun validCommandIsRoutedAndReturnsFreshState() = runBlocking {
         val adapter = FakeAdapter()
         val result = CommandDispatcher(IntegrationRegistry(listOf(adapter))).execute(device(), command())
-        assertEquals(CommandResult.Confirmed(), result)
+        assertTrue(result is CommandResult.Confirmed)
+        assertEquals("lamp-1", (result as CommandResult.Confirmed).state.deviceId)
+        assertEquals(false, result.state.isStale)
         assertEquals(1, adapter.executeCount)
+    }
+
+    @Test fun confirmationForDifferentDeviceIsRejected() = runBlocking {
+        val adapter = FakeAdapter().apply {
+            response = CommandResult.Confirmed(DeviceState("other-lamp", mapOf("power" to "off"), 1L, false))
+        }
+        val result = CommandDispatcher(IntegrationRegistry(listOf(adapter))).execute(device(), command())
+        assertTrue(result is CommandResult.Failed)
     }
 
     @Test fun sentCommandCannotBeExecutedAgain() = runBlocking {
@@ -68,11 +78,12 @@ class IntegrationRegistryTest {
         override val id = "fake"
         override val displayName = "Fake adapter"
         var executeCount = 0
+        var response: CommandResult = CommandResult.Confirmed(DeviceState("lamp-1", mapOf("power" to "off"), 1L, false))
         override suspend fun discover() = emptyList<DiscoveredDevice>()
         override suspend fun connect(device: DiscoveredDevice) = ConnectionResult.Connected(device.stableId)
         override suspend fun getCapabilities(deviceId: String) = emptyList<DeviceCapability>()
         override suspend fun getState(deviceId: String): DeviceState? = null
-        override suspend fun execute(command: DeviceCommand): CommandResult { executeCount += 1; return CommandResult.Confirmed() }
+        override suspend fun execute(command: DeviceCommand): CommandResult { executeCount += 1; return response }
         override suspend fun disconnect(deviceId: String) = Unit
     }
 }
