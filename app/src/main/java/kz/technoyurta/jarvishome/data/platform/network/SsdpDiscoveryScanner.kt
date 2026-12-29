@@ -2,7 +2,10 @@ package kz.technoyurta.jarvishome.data.platform.network
 
 import android.content.Context
 import android.net.wifi.WifiManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext as switchContext
 import kotlinx.coroutines.withContext
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -51,11 +54,18 @@ class SsdpDiscoveryScanner(context: Context) {
         onDevice: (DiscoveredSsdpDevice) -> Unit = {}
     ): List<DiscoveredSsdpDevice> = withContext(Dispatchers.IO) {
         val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val localNetwork = connectivity.allNetworks.firstOrNull { network ->
+            val capabilities = connectivity.getNetworkCapabilities(network)
+            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true ||
+                capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
+        }
         val lock = wifi.createMulticastLock("JarvisHomeKZ-SSDP").apply { setReferenceCounted(false) }
         val found = linkedMapOf<String, DiscoveredSsdpDevice>()
         lock.acquire()
         try {
             DatagramSocket().use { socket ->
+                localNetwork?.bindSocket(socket)
                 socket.soTimeout = RECEIVE_TIMEOUT_MS
                 val target = InetAddress.getByName(SSDP_MULTICAST_ADDRESS)
                 val request = buildString {
@@ -66,7 +76,7 @@ class SsdpDiscoveryScanner(context: Context) {
                     append("ST: ssdp:all\r\n\r\n")
                 }.toByteArray(Charsets.US_ASCII)
                 socket.send(DatagramPacket(request, request.size, target, SSDP_PORT))
-                onProgress("SSDP / UPnP")
+                switchContext(Dispatchers.Main.immediate) { onProgress("SSDP / UPnP") }
                 val deadline = System.currentTimeMillis() + SCAN_WINDOW_MS
                 val buffer = ByteArray(MAX_PACKET_SIZE)
                 while (System.currentTimeMillis() < deadline) {
@@ -76,7 +86,7 @@ class SsdpDiscoveryScanner(context: Context) {
                         val text = String(packet.data, packet.offset, packet.length, Charsets.UTF_8)
                         val device = SsdpResponseParser.parse(text, packet.address.hostAddress ?: continue) ?: continue
                         found[device.identity] = device
-                        onDevice(device)
+                        switchContext(Dispatchers.Main.immediate) { onDevice(device) }
                     } catch (_: SocketTimeoutException) {
                         // Continue until the bounded discovery window expires.
                     }
