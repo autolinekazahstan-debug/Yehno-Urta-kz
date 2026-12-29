@@ -393,7 +393,7 @@ private fun DiscoveryScreen(graph: AppGraph) {
             Text(stringResource(R.string.discovery_results), color = Gold, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             Spacer(Modifier.weight(1f)); StateTag((services.size + ssdpDevices.size).toString(), Turquoise)
         }
-        if (services.isEmpty()) CardPanel {
+        if (services.isEmpty() && ssdpDevices.isEmpty()) CardPanel {
             Icon(Icons.Filled.Devices, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(28.dp))
             Text(stringResource(R.string.discovery_no_results_title), color = TextPrimary, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.discovery_no_results_hint), color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
