@@ -79,4 +79,18 @@
     <string name="discovery_found_tag">НАЙДЕН</string>
     <string name="discovery_not_paired">Только обнаружен. Не подключён и не управляется.</string>
     <string name="discovery_compatibility_note">Список ограничен распространёнными типами сервисов (Cast, AirPlay, HTTP, HomeKit и Matter). Это не означает совместимость или возможность управления.</string>
+
+    <string name="network_diagnostics_title">Диагностика сети</string>
+    <string name="network_transport_label">Подключение: %1$s</string>
+    <string name="network_transport_wifi">Wi-Fi</string>
+    <string name="network_transport_ethernet">Ethernet</string>
+    <string name="network_transport_cellular">Мобильная сеть</string>
+    <string name="network_transport_other">Другая сеть</string>
+    <string name="network_transport_none">Нет активной сети</string>
+    <string name="network_internet_label">Интернет: %1$s</string>
+    <string name="network_internet_yes">доступен</string>
+    <string name="network_internet_no">не подтверждён</string>
+    <string name="network_addresses_label">Локальные IP-адреса</string>
+    <string name="network_addresses_unknown">Адреса недоступны</string>
+    <string name="network_internet_not_required">Для локального поиска интернет не нужен. Важна связь устройств в одной сети.</string>
 </resources>
