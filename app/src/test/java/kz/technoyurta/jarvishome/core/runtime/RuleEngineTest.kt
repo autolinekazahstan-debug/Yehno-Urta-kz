@@ -44,11 +44,7 @@ class RuleEngineTest {
 
     @Test fun unsupportedConditionsFailClosed() = runBlocking {
         val adapter = FakeAdapter()
-        val engine = engine(
-            rule(conditions = listOf(AutomationCondition("unknown"))),
-            adapter,
-            device()
-        )
+        val engine = engine(rule(conditions = listOf(AutomationCondition("unknown"))), adapter, device())
 
         val result = engine.runManually("scene-night")
 
@@ -137,9 +133,7 @@ class RuleEngineTest {
         val adapter = FakeAdapter()
         val engine = engine(rule(triggerType = RuleEngine.WIFI_HOME_TRIGGER), adapter, device())
 
-        val results = engine.onTriggerEvent(
-            TriggerEvent.SourceUnavailable("wifi_presence", "Permission denied")
-        )
+        val results = engine.onTriggerEvent(TriggerEvent.SourceUnavailable("wifi_presence", "Permission denied"))
 
         assertTrue(results.isEmpty())
         assertEquals(0, adapter.executeCount)
@@ -217,7 +211,7 @@ class RuleEngineTest {
         override suspend fun getState(deviceId: String): DeviceState? = null
         override suspend fun execute(command: DeviceCommand): CommandResult {
             executeCount += 1
-            return CommandResult.Confirmed()
+            return CommandResult.Confirmed(DeviceState(command.deviceId, mapOf("power" to "off"), 100L, false))
         }
         override suspend fun disconnect(deviceId: String) = Unit
     }
