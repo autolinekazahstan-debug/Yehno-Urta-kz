@@ -65,7 +65,7 @@ class SsdpDiscoveryScanner(context: Context) {
         lock.acquire()
         try {
             DatagramSocket().use { socket ->
-                localNetwork?.bindSocket(socket)
+                localNetwork.bindSocket(socket)
                 socket.soTimeout = RECEIVE_TIMEOUT_MS
                 val target = InetAddress.getByName(SSDP_MULTICAST_ADDRESS)
                 val request = buildString {
@@ -86,7 +86,7 @@ class SsdpDiscoveryScanner(context: Context) {
                         val text = String(packet.data, packet.offset, packet.length, Charsets.UTF_8)
                         val device = SsdpResponseParser.parse(text, packet.address.hostAddress ?: continue) ?: continue
                         found[device.identity] = device
-                        switchContext(Dispatchers.Main.immediate) { onDevice(device) }
+                        withContext(Dispatchers.Main.immediate) { onDevice(device) }
                     } catch (_: SocketTimeoutException) {
                         // Continue until the bounded discovery window expires.
                     }
