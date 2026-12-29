@@ -6,12 +6,14 @@ import kz.technoyurta.jarvishome.core.runtime.IntegrationRegistry
 import kz.technoyurta.jarvishome.core.runtime.RuleDeviceLookup
 import kz.technoyurta.jarvishome.core.runtime.RuleEngine
 import kz.technoyurta.jarvishome.data.local.database.JarvisDatabase
+import kz.technoyurta.jarvishome.data.platform.network.NsdDiscoveryScanner
 import kz.technoyurta.jarvishome.data.repository.LocalAutomationRepository
 import kz.technoyurta.jarvishome.data.repository.LocalDeviceRepository
 
 /** One process-wide composition root shared by the UI and foreground runtime. */
 class AppGraph(context: Context) {
     private val database = JarvisDatabase.getInstance(context)
+    val discoveryScanner = NsdDiscoveryScanner(context.applicationContext)
     val automationRepository = LocalAutomationRepository(database.automationDao())
     val deviceRepository = LocalDeviceRepository(database.deviceDao())
     val ruleEngine = RuleEngine(
