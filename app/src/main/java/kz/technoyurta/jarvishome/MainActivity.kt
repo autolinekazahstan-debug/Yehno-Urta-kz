@@ -67,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private val Background = Color(0xFF090B0F)
 private val SurfaceDark = Color(0xFF12161D)
@@ -78,7 +79,7 @@ private val Turquoise = Color(0xFF35D6CC)
 private val TextPrimary = Color(0xFFF0F1F3)
 private val TextSecondary = Color(0xFFA3ABB6)
 
-private enum class AppTab { HOME, ROOMS, SCENES, HISTORY, SETTINGS }
+private enum class AppTab { HOME, ROOMS, DISCOVERY, SCENES, HISTORY, SETTINGS }
 
 class MainActivity : ComponentActivity() {
     private lateinit var graph: AppGraph
@@ -127,7 +128,6 @@ private fun JarvisHomeApp(
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
     var showVoiceInfo by remember { mutableStateOf(false) }
-    var showDiscoveryInfo by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = Background,
@@ -164,7 +164,8 @@ private fun JarvisHomeApp(
                     onOpenScenes = { selectedTab = AppTab.SCENES },
                     onVoiceClick = { showVoiceInfo = true }
                 )
-                AppTab.ROOMS -> RoomsScreen(onFindDevices = { showDiscoveryInfo = true })
+                AppTab.ROOMS -> RoomsScreen(onFindDevices = { selectedTab = AppTab.DISCOVERY })
+                AppTab.DISCOVERY -> DiscoveryScreen(graph)
                 AppTab.SCENES -> AutomationScenesScreen(graph, selectedLanguage)
                 AppTab.HISTORY -> HistoryScreen()
                 AppTab.SETTINGS -> SettingsScreen(
@@ -190,19 +191,6 @@ private fun JarvisHomeApp(
         )
     }
 
-    if (showDiscoveryInfo) {
-        AlertDialog(
-            onDismissRequest = { showDiscoveryInfo = false },
-            containerColor = Elevated,
-            title = { Text(stringResource(R.string.discovery_not_ready_title), color = Gold) },
-            text = { Text(stringResource(R.string.discovery_not_ready_description), color = TextSecondary) },
-            confirmButton = {
-                TextButton(onClick = { showDiscoveryInfo = false }) {
-                    Text(stringResource(R.string.action_understood), color = Red)
-                }
-            }
-        )
-    }
 }
 
 @Composable
@@ -308,6 +296,88 @@ private fun HomeScreen(
     }
 }
 
+@Composable
+private fun DiscoveryScreen(graph: AppGraph) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val services = remember { androidx.compose.runtime.mutableStateListOf<kz.technoyurta.jarvishome.data.platform.network.DiscoveredLanService>() }
+    var scanning by rememberSaveable { mutableStateOf(false) }
+    var progress by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<String?>(null) }
+    ScreenColumn {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.discovery_title), color = TextPrimary, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.discovery_subtitle), color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
+            }
+            StateTag(if (scanning) stringResource(R.string.discovery_scanning) else stringResource(R.string.discovery_ready), if (scanning) Turquoise else Gold)
+        }
+        CardPanel {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Wifi, tint = Turquoise, contentDescription = null, modifier = Modifier.size(28.dp))
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(stringResource(R.string.discovery_local_only), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.discovery_local_only_hint), color = TextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+                }
+            }
+            Button(onClick = {
+                if (!scanning) {
+                    services.clear(); result = null; scanning = true
+                    scope.launch {
+                        try {
+                            val found = graph.discoveryScanner.scan(
+                                onProgress = { p -> progress = "${p.index}/${p.total} • ${p.currentType}" },
+                                onService = { item ->
+                                    val key = item.serviceType.lowercase() + "|" + item.serviceName.lowercase()
+                                    if (services.none { it.serviceType.lowercase() + "|" + it.serviceName.lowercase() == key }) services.add(item)
+                                }
+                            )
+                            result = if (found.isEmpty()) "EMPTY" else "FOUND"
+                        } catch (_: SecurityException) { result = "PERMISSION" }
+                        catch (_: Exception) { result = "ERROR" }
+                        finally { scanning = false; progress = null }
+                    }
+                }
+            }, enabled = !scanning, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Red), shape = RoundedCornerShape(14.dp)) {
+                Icon(Icons.Filled.Search, contentDescription = null); Spacer(Modifier.width(8.dp))
+                Text(if (scanning) stringResource(R.string.discovery_scanning) else stringResource(R.string.discovery_start), fontWeight = FontWeight.SemiBold)
+            }
+            if (scanning) {
+                Text(progress ?: stringResource(R.string.discovery_preparing), color = Turquoise, fontSize = 12.sp)
+                androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Turquoise)
+            }
+            result?.let { value ->
+                val message = when(value) {
+                    "EMPTY" -> stringResource(R.string.discovery_empty)
+                    "FOUND" -> stringResource(R.string.discovery_finished)
+                    "PERMISSION" -> stringResource(R.string.discovery_permission_error)
+                    else -> stringResource(R.string.discovery_error)
+                }
+                Text(message, color = if (value == "ERROR" || value == "PERMISSION") Red else TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.discovery_results), color = Gold, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Spacer(Modifier.weight(1f)); StateTag(services.size.toString(), Turquoise)
+        }
+        if (services.isEmpty()) CardPanel {
+            Icon(Icons.Filled.Devices, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(28.dp))
+            Text(stringResource(R.string.discovery_no_results_title), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.discovery_no_results_hint), color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
+        } else services.forEach { item -> CardPanel {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Devices, tint = Turquoise, contentDescription = null)
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text(item.serviceName, color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(item.serviceType, color = TextSecondary, fontSize = 11.sp)
+                }
+                StateTag(stringResource(R.string.discovery_found_tag), Turquoise)
+            }
+            Text(item.endpoint, color = TextPrimary, fontSize = 13.sp)
+            Text(stringResource(R.string.discovery_not_paired), color = Gold, fontSize = 11.sp)
+        } }
+        Text(stringResource(R.string.discovery_compatibility_note), color = TextSecondary, fontSize = 11.sp, lineHeight = 16.sp)
+    }
+}
 @Composable
 private fun RoomsScreen(onFindDevices: () -> Unit) {
     ScreenColumn {
