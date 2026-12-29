@@ -79,4 +79,18 @@
     <string name="discovery_found_tag">ТАБЫЛДЫ</string>
     <string name="discovery_not_paired">Тек табылды. Қосылмаған және басқарылмайды.</string>
     <string name="discovery_compatibility_note">Тізім кең таралған сервис түрлерімен шектелген (Cast, AirPlay, HTTP, HomeKit және Matter). Бұл үйлесімділікті немесе басқару мүмкіндігін білдірмейді.</string>
+
+    <string name="network_diagnostics_title">Желі диагностикасы</string>
+    <string name="network_transport_label">Қосылым: %1$s</string>
+    <string name="network_transport_wifi">Wi-Fi</string>
+    <string name="network_transport_ethernet">Ethernet</string>
+    <string name="network_transport_cellular">Ұялы желі</string>
+    <string name="network_transport_other">Басқа желі</string>
+    <string name="network_transport_none">Белсенді желі жоқ</string>
+    <string name="network_internet_label">Интернет: %1$s</string>
+    <string name="network_internet_yes">қолжетімді</string>
+    <string name="network_internet_no">расталмаған</string>
+    <string name="network_addresses_label">Жергілікті IP мекенжайлары</string>
+    <string name="network_addresses_unknown">Мекенжайлар қолжетімсіз</string>
+    <string name="network_internet_not_required">Жергілікті іздеу үшін интернет қажет емес. Құрылғылар бір желіде болуы маңызды.</string>
 </resources>
