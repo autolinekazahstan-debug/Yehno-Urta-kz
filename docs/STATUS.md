@@ -27,12 +27,14 @@
 - RU/KZ тексты и объяснение location permission / privacy.
 
 ## CI
-- Несколько последовательных runs подтверждали Build debug APK, unit tests и artifact upload success.
-- Последние изменения PresenceSnapshot, baseline и source lifecycle находятся в Actions; окончательный статус нужно сверить по run для последнего HEAD main.
+- Проверены отдельные CI runs для DNS-SD/SSDP parser, discovery UI и диагностики.
+- Итоговый APK выдаётся только после зелёных Build debug APK и Run unit tests на последнем HEAD main.
 
 ## Не реализовано / требует проверки
-- Production adapters отсутствуют; IntegrationRegistry пока пуст.
+- Production adapters отсутствуют; IntegrationRegistry пока пуст. Найденные DNS-SD/SSDP сервисы не подключаются и не управляются автоматически.
 - Добавлен экран обнаружения DNS-SD (NSD) для Cast, AirPlay, HTTP(S), MQTT, Home Assistant, ESPHome, HomeKit, Matter, Sonos и Spotify Connect.
+- Добавлено обнаружение UPnP/SSDP через стандартный multicast M-SEARCH, привязанный к локальному Wi-Fi/Ethernet.
+- Добавлен разбор SSDP-ответов и отображение IP, service target, USN, server и LOCATION без автоматического открытия URL.
 - Добавлена диагностика активного транспорта, локальных IP и подтверждения доступа в интернет.
 - Обнаруженные сервисы отображаются отдельно от подключённых и управляемых устройств.
 - UI управления домами и комнатами не завершён.
