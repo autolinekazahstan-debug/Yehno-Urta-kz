@@ -16,7 +16,13 @@ sealed interface ConnectionResult {
 }
 
 sealed interface CommandResult {
-    data class Confirmed(val state: DeviceState? = null) : CommandResult
+    /**
+     * A command is confirmed only when the adapter supplies a fresh state read
+     * for the same device. An HTTP acknowledgement alone is not confirmation.
+     */
+    data class Confirmed(val state: DeviceState) : CommandResult {
+        init { require(!state.isStale) { "Confirmed state must be fresh." } }
+    }
     data class Rejected(val reason: String) : CommandResult
     data class Failed(val reason: String) : CommandResult
     data object TimedOut : CommandResult
