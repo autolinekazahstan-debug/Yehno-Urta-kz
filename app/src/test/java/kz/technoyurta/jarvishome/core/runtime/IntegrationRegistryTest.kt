@@ -44,8 +44,9 @@ class IntegrationRegistryTest {
         val adapter = FakeAdapter()
         val result = CommandDispatcher(IntegrationRegistry(listOf(adapter))).execute(device(), command())
         assertTrue(result is CommandResult.Confirmed)
-        assertEquals("lamp-1", (result as CommandResult.Confirmed).state.deviceId)
-        assertEquals(false, result.state.isStale)
+        val confirmed = result as CommandResult.Confirmed
+        assertEquals("lamp-1", confirmed.state.deviceId)
+        assertEquals(false, confirmed.state.isStale)
         assertEquals(1, adapter.executeCount)
     }
 
