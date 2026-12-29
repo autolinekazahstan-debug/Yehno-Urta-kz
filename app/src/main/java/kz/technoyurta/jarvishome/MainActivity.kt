@@ -162,6 +162,7 @@ private fun JarvisHomeApp(
                     selectedLanguage = selectedLanguage,
                     onLanguageSelected = onLanguageSelected,
                     onOpenRooms = { selectedTab = AppTab.ROOMS },
+                    onOpenDiscovery = { selectedTab = AppTab.DISCOVERY },
                     onOpenScenes = { selectedTab = AppTab.SCENES },
                     onVoiceClick = { showVoiceInfo = true }
                 )
@@ -199,6 +200,7 @@ private fun HomeScreen(
     selectedLanguage: String,
     onLanguageSelected: (String) -> Unit,
     onOpenRooms: () -> Unit,
+    onOpenDiscovery: () -> Unit,
     onOpenScenes: () -> Unit,
     onVoiceClick: () -> Unit
 ) {
@@ -218,12 +220,16 @@ private fun HomeScreen(
         }
 
         CardPanel {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenDiscovery)
+            ) {
                 Icon(Icons.Filled.Wifi, contentDescription = null, tint = Turquoise)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.network_status_title), color = TextPrimary, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.network_status_unknown), color = TextSecondary, fontSize = 12.sp)
+                    Text(stringResource(R.string.network_status_tap), color = Turquoise, fontSize = 10.sp)
                 }
                 StateTag(stringResource(R.string.status_not_checked), Gold)
             }
