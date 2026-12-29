@@ -5,7 +5,6 @@ import android.net.wifi.WifiManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext as switchContext
 import kotlinx.coroutines.withContext
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -55,11 +54,12 @@ class SsdpDiscoveryScanner(context: Context) {
     ): List<DiscoveredSsdpDevice> = withContext(Dispatchers.IO) {
         val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val localNetwork = connectivity.allNetworks.firstOrNull { network ->
-            val capabilities = connectivity.getNetworkCapabilities(network)
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true ||
-                capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
-        }
+        val networks = connectivity.allNetworks.toList()
+        val localNetwork = networks.firstOrNull { network ->
+            connectivity.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        } ?: networks.firstOrNull { network ->
+            connectivity.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
+        } ?: throw IllegalStateException("No local Wi-Fi or Ethernet network is connected")
         val lock = wifi.createMulticastLock("JarvisHomeKZ-SSDP").apply { setReferenceCounted(false) }
         val found = linkedMapOf<String, DiscoveredSsdpDevice>()
         lock.acquire()
@@ -76,7 +76,7 @@ class SsdpDiscoveryScanner(context: Context) {
                     append("ST: ssdp:all\r\n\r\n")
                 }.toByteArray(Charsets.US_ASCII)
                 socket.send(DatagramPacket(request, request.size, target, SSDP_PORT))
-                switchContext(Dispatchers.Main.immediate) { onProgress("SSDP / UPnP") }
+                withContext(Dispatchers.Main.immediate) { onProgress("SSDP / UPnP") }
                 val deadline = System.currentTimeMillis() + SCAN_WINDOW_MS
                 val buffer = ByteArray(MAX_PACKET_SIZE)
                 while (System.currentTimeMillis() < deadline) {
