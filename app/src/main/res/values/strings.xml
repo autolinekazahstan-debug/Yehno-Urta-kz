@@ -61,4 +61,22 @@
     <string name="discovery_not_ready_description">Сетевое обнаружение появится на этапе 3. Сейчас приложение не сканирует сеть и не отправляет запросы устройствам.</string>
     <string name="presence_notification_text">Jarvis отслеживает подключение к домашней Wi-Fi сети.</string>
     <string name="presence_channel_name">Домашнее присутствие</string>
+<string name="discovery_title">Поиск в домашней сети</string>
+    <string name="discovery_subtitle">Ищем сервисы, которые сами объявляют о себе через DNS-SD.</string>
+    <string name="discovery_local_only">Локальное обнаружение</string>
+    <string name="discovery_local_only_hint">Без облака, регистрации и перебора портов. Телефон и устройства должны быть в одной локальной сети.</string>
+    <string name="discovery_scanning">Сканирование…</string>
+    <string name="discovery_ready">ГОТОВО К ПОИСКУ</string>
+    <string name="discovery_start">Начать поиск</string>
+    <string name="discovery_preparing">Подготовка обнаружения…</string>
+    <string name="discovery_results">Найденные сервисы</string>
+    <string name="discovery_no_results_title">Пока ничего не найдено</string>
+    <string name="discovery_no_results_hint">Убедись, что телефон подключён к домашнему Wi-Fi. Некоторые роутеры изолируют клиентов, а не все устройства публикуют DNS-SD сервисы.</string>
+    <string name="discovery_empty">Поиск завершён. Объявленных сервисов не обнаружено.</string>
+    <string name="discovery_finished">Поиск завершён.</string>
+    <string name="discovery_permission_error">Android запретил сетевое обнаружение. Проверь разрешения и системные ограничения.</string>
+    <string name="discovery_error">Не удалось выполнить поиск. Повтори попытку после проверки Wi-Fi.</string>
+    <string name="discovery_found_tag">НАЙДЕН</string>
+    <string name="discovery_not_paired">Только обнаружен. Не подключён и не управляется.</string>
+    <string name="discovery_compatibility_note">Список ограничен распространёнными типами сервисов (Cast, AirPlay, HTTP, HomeKit и Matter). Это не означает совместимость или возможность управления.</string>
 </resources>
