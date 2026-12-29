@@ -17,7 +17,14 @@ data class LanNetworkDiagnostics(
 object LanNetworkInspector {
     fun read(context: Context): LanNetworkDiagnostics {
         val manager = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = manager.activeNetwork
+        val networks = manager.allNetworks.toList()
+        val wifiNetwork = networks.firstOrNull { candidate ->
+            manager.getNetworkCapabilities(candidate)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        }
+        val ethernetNetwork = networks.firstOrNull { candidate ->
+            manager.getNetworkCapabilities(candidate)?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
+        }
+        val network = wifiNetwork ?: ethernetNetwork ?: manager.activeNetwork
             ?: return LanNetworkDiagnostics(false, LanNetworkDiagnostics.Transport.NONE, emptyList(), false)
         val capabilities = manager.getNetworkCapabilities(network)
             ?: return LanNetworkDiagnostics(false, LanNetworkDiagnostics.Transport.NONE, emptyList(), false)
